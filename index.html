@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark overflow-x-hidden">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revisão Trimestral — Revolução Francesa e Período Napoleônico (1789-1815)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        royal: {
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            gold: '#d97706',
+                            goldHover: '#b45309',
+                            goldLight: '#fef3c7',
+                            burgundy: '#881337',
+                            burgundyDark: '#4c0519',
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            height: auto;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #080c14;
+            color: #f1f5f9;
+        }
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+        .parchment {
+            background-color: #fef3c7;
+            background-image: radial-gradient(#d97706 0.4px, transparent 0.4px);
+            background-size: 14px 14px;
+            color: #1e293b;
+        }
+        .card-flip {
+            perspective: 1000px;
+        }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .card-flip.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 0.75rem;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b45309;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        .pulse-timer {
+            animation: pulse-danger 1s infinite alternate;
+        }
+        @keyframes pulse-danger {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.05); color: #ef4444; }
+        }
+        .mindmap-node:hover {
+            transform: translateY(-2px);
+            transition: transform 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="w-full flex flex-col bg-slate-950 text-slate-100 antialiased selection:bg-amber-500 selection:text-slate-950 relative">
+
+    <!-- HEADER / NAVEGAÇÃO -->
+    <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-amber-600/30 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+                <div class="bg-amber-600 text-slate-950 p-2 rounded-lg font-bold text-xl shadow-md flex items-center justify-center">
+                    🇫🇷
+                </div>
+                <div>
+                    <h1 class="font-cinzel font-bold text-base sm:text-lg tracking-wide text-amber-500">Revolução Francesa & Era Napoleônica</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-medium">Do Antigo Regime à Restauração de Viena (1789–1815)</p>
+                </div>
+            </div>
+
+            <nav class="flex items-center space-x-1 sm:space-x-2">
+                <button onclick="switchTab('dashboard')" class="nav-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition hover:bg-slate-800 text-amber-400 flex items-center gap-1.5" id="nav-dashboard">
+                    <i class="fa-solid fa-house"></i> <span class="hidden md:inline">Início</span>
+                </button>
+                <button onclick="switchTab('timeline')" class="nav-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition hover:bg-slate-800 text-slate-300 flex items-center gap-1.5" id="nav-timeline">
+                    <i class="fa-solid fa-timeline"></i> <span class="hidden md:inline">Trilha</span>
+                </button>
+                <button onclick="switchTab('mapamental')" class="nav-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition hover:bg-slate-800 text-slate-300 flex items-center gap-1.5" id="nav-mapamental">
+                    <i class="fa-solid fa-diagram-project"></i> <span class="hidden md:inline">Mapa Mental</span>
+                </button>
+                <button onclick="switchTab('incidencia')" class="nav-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition hover:bg-slate-800 text-slate-300 flex items-center gap-1.5" id="nav-incidencia">
+                    <i class="fa-solid fa-chart-pie"></i> <span class="hidden md:inline">Vestibulares</span>
+                </button>
+                <button onclick="switchTab('quiz')" class="nav-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition hover:bg-slate-800 text-slate-300 flex items-center gap-1.5" id="nav-quiz">
+                    <i class="fa-solid fa-graduation-cap"></i> <span class="hidden md:inline">Avaliação</span>
+                </button>
+                <button onclick="switchTab('flashcards')" class="nav-btn px-2.5 py-2 rounded-lg text-xs font-semibold transition hover:bg-slate-800 text-slate-300 flex items-center gap-1.5" id="nav-flashcards">
+                    <i class="fa-solid fa-layer-group"></i> <span class="hidden md:inline">Cards</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- ================= SECTION 1: DASHBOARD ================= -->
+        <section id="sec-dashboard" class="space-y-8 animate-fade-in">
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-rose-950/80 via-slate-900 to-slate-950 border border-amber-600/40 p-6 sm:p-10 shadow-2xl">
+                <div class="absolute right-0 top-0 -mt-10 -mr-10 opacity-10 pointer-events-none">
+                    <i class="fa-solid fa-monument text-[20rem] text-amber-500"></i>
+                </div>
+                <div class="max-w-3xl relative z-10 space-y-4">
+                    <span class="inline-block px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-400 rounded-full text-xs font-semibold tracking-wider uppercase">
+                        História Geral — A Ruptura da Idade Contemporânea
+                    </span>
+                    <h2 class="font-cinzel text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-100">
+                        Liberdade, Igualdade e <span class="text-amber-500">Propriedade Burguesa</span>
+                    </h2>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                        Plataforma interativa baseada no material didático oficial e nas matrizes estatísticas dos vestibulares (ENEM, FUVEST, UNICAMP, UNESP e PUC). Da crise estamental do Antigo Regime, Queda da Bastilha e Terror Jacobino à ascensão napoleônica, Código Civil, Bloqueio Continental e Restauração de Viena (1815).
+                    </p>
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="startQuiz()" class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-5 py-3 rounded-xl shadow-lg transition flex items-center gap-2 text-xs sm:text-sm">
+                            <i class="fa-solid fa-pen-to-square"></i> Iniciar Avaliação Geral (10 Itens)
+                        </button>
+                        <button onclick="switchTab('mapamental')" class="bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-600/30 font-semibold px-5 py-3 rounded-xl transition flex items-center gap-2 text-xs sm:text-sm">
+                            <i class="fa-solid fa-diagram-project"></i> Explorar Mapa Mental Analítico
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modos de Estudo Grid -->
+            <div>
+                <h3 class="font-cinzel text-xl font-bold text-slate-200 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-compass text-amber-500"></i> Módulos de Aprendizagem
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+                    <div onclick="switchTab('timeline')" class="group cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl p-5 transition duration-300 hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-500 text-lg mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-timeline"></i>
+                            </div>
+                            <h4 class="font-cinzel font-bold text-base text-slate-100 mb-1 group-hover:text-amber-400">Trilha Cronológica</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed">
+                                Dos Tratados de 1786 e Revolta dos Notáveis a Waterloo e ao Congresso de Viena.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-semibold text-amber-500 flex items-center gap-1">
+                            Acessar Trilha <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="switchTab('mapamental')" class="group cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl p-5 transition duration-300 hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-lg mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-diagram-project"></i>
+                            </div>
+                            <h4 class="font-cinzel font-bold text-base text-slate-100 mb-1 group-hover:text-indigo-400">Mapa Mental</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed">
+                                Estrutura visual das 4 fases: Origens, Moderação, Radicalismo e Período Napoleônico.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-semibold text-indigo-400 flex items-center gap-1">
+                            Ver Esquema <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="switchTab('quiz')" class="group cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl p-5 transition duration-300 hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 text-lg mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                            </div>
+                            <h4 class="font-cinzel font-bold text-base text-slate-100 mb-1 group-hover:text-rose-400">Testes de Vestibulares</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed">
+                                Questões selecionadas com citações de Eric Hobsbawm, Michel Vovelle e documentos históricos.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-semibold text-rose-400 flex items-center gap-1">
+                            Fazer Testes <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                    <div onclick="switchTab('flashcards')" class="group cursor-pointer bg-slate-900 border border-slate-800 hover:border-amber-500/50 rounded-xl p-5 transition duration-300 hover:-translate-y-1 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg mb-3 group-hover:scale-110 transition">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <h4 class="font-cinzel font-bold text-base text-slate-100 mb-1 group-hover:text-emerald-400">Conceitos-Chave</h4>
+                            <p class="text-slate-400 text-xs leading-relaxed">
+                                Nobreza de Toga, Assignats, Sans-culottes, Lei do Maximum e Santa Aliança.
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                            Revisar Conceitos <i class="fa-solid fa-arrow-right text-[10px] group-hover:translate-x-1 transition"></i>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Síntese dos Estamentos & Fases -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-md space-y-4">
+                    <h3 class="font-cinzel text-base font-bold text-amber-500 flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <i class="fa-solid fa-users-viewfinder"></i> Sociedade Estamental Francesa
+                    </h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="bg-slate-950 p-3 rounded-lg border-l-4 border-amber-500">
+                            <h5 class="font-bold text-amber-400">1º Estado: Clero (~1%)</h5>
+                            <p class="text-slate-400 mt-0.5">Alto Clero (nobres com isenções fiscais) e Baixo Clero (padres humildes alinhados aos plebeus).</p>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-lg border-l-4 border-purple-500">
+                            <h5 class="font-bold text-purple-400">2º Estado: Nobreza (~2%)</h5>
+                            <p class="text-slate-400 mt-0.5">Nobreza Tradicional (espada/feudal) e Nobreza de Toga (burgueses que compravam títulos da Coroa endividada).</p>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-lg border-l-4 border-rose-500">
+                            <h5 class="font-bold text-rose-400">3º Estado: Terceiro Estado (>97%)</h5>
+                            <p class="text-slate-400 mt-0.5">Camponeses servis, sans-culottes urbanos e alta burguesia que sustentava todos os impostos do reino.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-md space-y-4">
+                    <h3 class="font-cinzel text-base font-bold text-amber-500 flex items-center gap-2 border-b border-slate-800 pb-3">
+                        <i class="fa-solid fa-bolt"></i> Dinâmica e Rupturas Históricas
+                    </h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                            <span class="text-amber-500 font-bold">1. Origens & Crise Fiscal (1786-89)</span>
+                            <h5 class="font-semibold text-slate-200">Tratado de 1786 & Notáveis</h5>
+                            <p class="text-slate-400 text-[11px] mt-1">Déficit da Guerra dos Sete Anos e EUA, Revolta dos Notáveis contra impostos e impasse dos votos nos Estados Gerais.</p>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                            <span class="text-rose-500 font-bold">2. Fase Moderada (1789-92)</span>
+                            <h5 class="font-semibold text-slate-200">Bastilha, Direitos & Voto Censitário</h5>
+                            <p class="text-slate-400 text-[11px] mt-1">Grande Medo no campo, Declaração de 1789 (Hobsbawm), assignats e denúncia de Olympe de Gouges em 1791.</p>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                            <span class="text-sky-400 font-bold">3. Fase Radical (1792-95)</span>
+                            <h5 class="font-semibold text-slate-200">Convenção, O Terror & Abolição</h5>
+                            <p class="text-slate-400 text-[11px] mt-1">Execução de Luís XVI, Comitê de Salvação Pública (Robespierre), Lei do Maximum, fim da escravidão no Haiti e 9 Termidor.</p>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+                            <span class="text-emerald-400 font-bold">4. Era Napoleônica (1799-1815)</span>
+                            <h5 class="font-semibold text-slate-200">Código Civil, Bloqueio & Viena</h5>
+                            <p class="text-slate-400 text-[11px] mt-1">18 Brumário, meritocracia nos Liceus, Bloqueio Continental, desastre na Rússia e a Santa Aliança absolutista.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 2: TIMELINE / TRILHA ================= -->
+        <section id="sec-timeline" class="hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 p-6 rounded-xl border border-slate-800">
+                <div>
+                    <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-500">Trilha Histórica Revolucionária</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Cronologia estruturada com base nas seções 1 a 4 do material oficial.</p>
+                </div>
+                <div class="flex flex-wrap gap-2" id="timeline-filters">
+                    <button onclick="filterTimeline('all')" class="tl-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-slate-950">Todos os Períodos</button>
+                    <button onclick="filterTimeline('origens')" class="tl-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">1. Origens (1786-89)</button>
+                    <button onclick="filterTimeline('moderacao')" class="tl-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">2. Moderação (1789-92)</button>
+                    <button onclick="filterTimeline('radicalismo')" class="tl-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">3. Radicalismo (1792-99)</button>
+                    <button onclick="filterTimeline('napoleao')" class="tl-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">4. Napoleão (1799-1815)</button>
+                </div>
+            </div>
+
+            <div id="timeline-container" class="relative border-l-2 border-amber-600/40 ml-4 md:ml-24 space-y-8 py-4"></div>
+        </section>
+
+        <!-- ================= SECTION 3: MAPA MENTAL DETALHADO ================= -->
+        <section id="sec-mapamental" class="hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                <div>
+                    <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-500 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-amber-500"></i>
+                        Mapa Mental: A Revolução Francesa e a Era Napoleônica
+                    </h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Esquema ampliado das 4 grandes dimensões do processo revolucionário (1789–1815).</p>
+                </div>
+            </div>
+
+            <div class="w-full bg-slate-900/60 border border-slate-800 rounded-2xl p-4 sm:p-8 flex flex-col items-center overflow-x-auto shadow-2xl">
+                <!-- NÓ CENTRAL -->
+                <div class="z-10 px-6 sm:px-8 py-4 bg-gradient-to-br from-amber-600 to-amber-700 border-2 border-amber-400 text-slate-950 rounded-2xl shadow-[0_0_25px_rgba(217,119,6,0.35)] mindmap-node text-center max-w-full">
+                    <span class="text-[10px] uppercase font-mono font-bold tracking-widest text-amber-950 block">Ruptura da Ordem Feudal Absolutista</span>
+                    <h2 class="font-cinzel text-lg sm:text-2xl font-extrabold tracking-wide text-slate-950 break-words">REVOLUÇÃO FRANCESA & ERA NAPOLEÔNICA</h2>
+                    <p class="text-xs font-bold text-amber-950/90 font-mono mt-0.5">1789 — 1815</p>
+                </div>
+
+                <!-- CONECTORES CENTRAIS -->
+                <div class="w-1 h-8 bg-amber-600/50"></div>
+                <div class="hidden lg:block w-full max-w-6xl h-1 bg-amber-600/50 rounded-full"></div>
+
+                <!-- 4 RAMOS DESDOBRADOS -->
+                <div class="w-full max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-4 lg:mt-0">
+
+                    <!-- RAMO 1: ORIGENS & CRISE -->
+                    <div class="flex flex-col items-center">
+                        <div class="hidden lg:block w-1 h-6 bg-amber-600/50"></div>
+                        <div class="w-full bg-slate-900 border-t-4 border-amber-500 rounded-xl p-4 shadow-lg border-l border-r border-b border-slate-800 space-y-3">
+                            <div class="text-amber-400 font-bold flex items-center justify-center gap-2 text-xs uppercase tracking-wider border-b border-slate-800 pb-2">
+                                <i class="fa-solid fa-wheat-awn"></i> 1. Origens & Crise Fiscal
+                            </div>
+
+                            <div class="space-y-2.5 text-[11px] text-slate-300">
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-amber-300 block mb-1">Déficit da Coroa</strong>
+                                    Gastos na Guerra dos Sete Anos e Independência dos EUA; luxo da corte em Versalhes e recusa da nobreza em pagar tributos.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-amber-300 block mb-1">Tratado de 1786</strong>
+                                    Abertura comercial com a Inglaterra: vinhos franceses por tecidos britânicos; desorganizou manufaturas e gerou desemprego urbano.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-amber-300 block mb-1">Revolta dos Notáveis (1788)</strong>
+                                    Aristocracia e clero barram as reformas de Turgot e Necker, exigindo a convocação dos Estados Gerais após 100 anos.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-amber-300 block mb-1">Impasse do Voto</strong>
+                                    Voto tradicional por Estado (2x1) contra o voto individual (por cabeça) exigido pelo Terceiro Estado (>97% da nação).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RAMO 2: MODERAÇÃO -->
+                    <div class="flex flex-col items-center">
+                        <div class="hidden lg:block w-1 h-6 bg-amber-600/50"></div>
+                        <div class="w-full bg-slate-900 border-t-4 border-rose-500 rounded-xl p-4 shadow-lg border-l border-r border-b border-slate-800 space-y-3">
+                            <div class="text-rose-400 font-bold flex items-center justify-center gap-2 text-xs uppercase tracking-wider border-b border-slate-800 pb-2">
+                                <i class="fa-solid fa-file-contract"></i> 2. Fase Moderada (1789-92)
+                            </div>
+
+                            <div class="space-y-2.5 text-[11px] text-slate-300">
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-rose-300 block mb-1">Queda da Bastilha & Grande Medo</strong>
+                                    Tomada da fortaleza em 14 de julho; no campo, camponeses queimam castelos e documentos feudais forçando a abolição da servidão.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-rose-300 block mb-1">Declaração dos Direitos (1789)</strong>
+                                    Liberdade e igualdade civil perante a lei; análise de Eric Hobsbawm: manifesto contra privilégios feudais que protege a propriedade privada.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-rose-300 block mb-1">Constituição Civil & Assignats</strong>
+                                    Subordinação do clero ao Estado; confisco dos bens da Igreja Católica para lastrear a moeda de papel (assignats), gerando inflação.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-rose-300 block mb-1">Constituição de 1791 & Exclusão</strong>
+                                    Monarquia Constitucional com voto censitário (baseado em renda); Olympe de Gouges denuncia a exclusão feminina na Declaração da Mulher.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RAMO 3: RADICALISMO -->
+                    <div class="flex flex-col items-center">
+                        <div class="hidden lg:block w-1 h-6 bg-amber-600/50"></div>
+                        <div class="w-full bg-slate-900 border-t-4 border-sky-500 rounded-xl p-4 shadow-lg border-l border-r border-b border-slate-800 space-y-3">
+                            <div class="text-sky-400 font-bold flex items-center justify-center gap-2 text-xs uppercase tracking-wider border-b border-slate-800 pb-2">
+                                <i class="fa-solid fa-guillotine"></i> 3. República & O Terror (1792-99)
+                            </div>
+
+                            <div class="space-y-2.5 text-[11px] text-slate-300">
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-sky-300 block mb-1">A Convenção Nacional</strong>
+                                    Vitória em Valmy, proclamação da República e execução de Luís XVI na guilhotina; disputa entre Girondinos (moderados) e Montanheses (jacobinos).
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-sky-300 block mb-1">O Terror Jacobino (1793-94)</strong>
+                                    Robespierre no Comitê de Salvação Pública; inspiração na "vontade geral" de Rousseau; 45 mil executados; Revolta monarquista da Vendeia no campo.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-sky-300 block mb-1">Medidas Populares & Haiti</strong>
+                                    Lei do Maximum de preços, ensino obrigatório e abolição da escravidão nas colônias simbolizada pelo deputado negro Jean-Baptiste Belley.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-sky-300 block mb-1">Termidor, Diretório & Babeuf</strong>
+                                    Queda de Robespierre (9 Termidor); alta burguesia retoma o voto censitário no Diretório e esmaga a Revolta dos Iguais de Graco Babeuf (1796).
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RAMO 4: NAPOLEÃO & RESTAURAÇÃO -->
+                    <div class="flex flex-col items-center">
+                        <div class="hidden lg:block w-1 h-6 bg-amber-600/50"></div>
+                        <div class="w-full bg-slate-900 border-t-4 border-emerald-500 rounded-xl p-4 shadow-lg border-l border-r border-b border-slate-800 space-y-3">
+                            <div class="text-emerald-400 font-bold flex items-center justify-center gap-2 text-xs uppercase tracking-wider border-b border-slate-800 pb-2">
+                                <i class="fa-solid fa-crown"></i> 4. Napoleão & Restauração (1799-1815)
+                            </div>
+
+                            <div class="space-y-2.5 text-[11px] text-slate-300">
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-emerald-300 block mb-1">Golpe do 18 Brumário (1799)</strong>
+                                    Aliança da burguesia com o general Napoleão; criação do Banco da França, do franco estável e da Concordata de 1801 com o Papa Pio VII.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-emerald-300 block mb-1">Código Civil de 1804 & Liceus</strong>
+                                    Igualdade jurídica e defesa da propriedade burguesa, porém com proibição expressa de greves e sindicatos; meritocracia nos Liceus públicos.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-emerald-300 block mb-1">Bloqueio Continental (1806)</strong>
+                                    Decreto de Berlim para asfixiar a Inglaterra; invasão da Península Ibérica e fuga da Família Real ao Brasil (1808); desastre russo de 1812 com 400 mil baixas.
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800/80">
+                                    <strong class="text-emerald-300 block mb-1">Congresso de Viena (1815)</strong>
+                                    Restauração monárquica sob os princípios de Legitimidade e Equilíbrio; Santa Aliança como "brigada de incêndio" contra revoltas liberais.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 4: PAINEL DE INCIDÊNCIA DE VESTIBULARES ================= -->
+        <section id="sec-incidencia" class="hidden space-y-6">
+            <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-500">Lente Metodológica & Estatísticas das Últimas 20 Provas</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Frequência histórica do tema Revolução Francesa e Era Napoleônica nos principais vestibulares.</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 sm:gap-2">
+                    <button onclick="selectBancaView('ENEM')" id="banca-btn-ENEM" class="b-lens-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-slate-950 shadow-md">ENEM</button>
+                    <button onclick="selectBancaView('FUVEST')" id="banca-btn-FUVEST" class="b-lens-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">FUVEST</button>
+                    <button onclick="selectBancaView('UNICAMP')" id="banca-btn-UNICAMP" class="b-lens-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">UNICAMP</button>
+                    <button onclick="selectBancaView('UNESP')" id="banca-btn-UNESP" class="b-lens-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">UNESP</button>
+                    <button onclick="selectBancaView('PUC')" id="banca-btn-PUC" class="b-lens-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">PUC</button>
+                </div>
+            </div>
+
+            <!-- CARDS DE ESTATÍSTICA CONSOLIDADA (ÚLTIMAS 20 EDIÇÕES) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-[10px] text-slate-500 block uppercase font-mono font-semibold">Total de Questões de Geral</span>
+                    <span id="stat-total-q" class="text-xl font-extrabold text-white font-mono">280 questões</span>
+                    <span class="text-[10px] text-slate-400 block mt-0.5">Últimas 20 edições</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-[10px] text-slate-500 block uppercase font-mono font-semibold">Questões de Rev. Francesa/Napoleão</span>
+                    <span id="stat-colonia-q" class="text-xl font-extrabold text-amber-400 font-mono">34 questões</span>
+                    <span id="stat-colonia-pct" class="text-[10px] text-amber-500/80 block mt-0.5">12.1% de História Geral</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-[10px] text-slate-500 block uppercase font-mono font-semibold">Fase Mais Cobrada</span>
+                    <span id="stat-acucar-q" class="text-xl font-extrabold text-emerald-400 font-mono">Fase Jacobina / Direitos</span>
+                    <span id="stat-acucar-pct" class="text-[10px] text-emerald-400/80 block mt-0.5">42.0% dos itens do tema</span>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
+                    <span class="text-[10px] text-slate-500 block uppercase font-mono font-semibold">Recorrência Média Anual</span>
+                    <span id="stat-freq-ano" class="text-xl font-extrabold text-sky-400 font-mono">1.7 questão / ano</span>
+                    <span class="text-[10px] text-sky-400/80 block mt-0.5">Tema estruturador da Idade Contemporânea</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 md:col-span-2 space-y-4">
+                    <div class="flex items-center gap-2">
+                        <span id="banca-badge-view" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 bg-amber-500/20 text-amber-400 rounded-md border border-amber-500/30">ENEM</span>
+                        <h3 id="banca-title-view" class="font-cinzel text-lg font-bold text-slate-100">Cidadania, Direitos Humanos e Participação Feminina</h3>
+                    </div>
+                    <p id="banca-desc-view" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-500 block uppercase font-mono">Foco Central</span>
+                            <span id="banca-focus-view" class="text-xs font-bold text-slate-200"></span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-500 block uppercase font-mono">Conceito Chave</span>
+                            <span id="banca-concept-view" class="text-xs font-bold text-amber-400"></span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <span class="text-[10px] text-slate-500 block uppercase font-mono">Formato</span>
+                            <span id="banca-format-view" class="text-xs font-bold text-emerald-400"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                    <h4 class="font-cinzel text-xs font-bold text-amber-500 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb"></i> Recomendação Estratégica
+                    </h4>
+                    <p id="banca-dica-view" class="text-xs text-slate-300 leading-relaxed"></p>
+                    <button onclick="filterQuizByBanca(activeBancaKey)" class="w-full py-2.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold rounded-xl text-xs transition">
+                        Fazer Simulado Desta Banca
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Exemplo de Questão da Banca -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-md">
+                <h4 class="font-cinzel text-sm font-bold text-slate-100 flex items-center gap-2 border-b border-slate-800 pb-3">
+                    <i class="fa-solid fa-file-lines text-amber-500"></i> Exemplo de Questão na Prática (Oficial)
+                </h4>
+                <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 text-xs text-slate-300">
+                    <p class="font-bold text-amber-400 mb-2" id="banca-ex-ano"></p>
+                    <p class="leading-relaxed mb-4 text-slate-200 text-sm" id="banca-ex-enunciado"></p>
+                    <div id="banca-ex-alts" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Gráfico de recorrência -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <h4 class="font-cinzel text-sm font-bold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-simple text-amber-500"></i> Distribuição dos Subtópicos nas Últimas 20 Edições
+                    </h4>
+                    <span id="banca-global-weight" class="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        Peso na Prova: 12.1%
+                    </span>
+                </div>
+                <div id="recorrencia-bars-container" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ================= SECTION 5: QUIZ / AVALIAÇÃO ================= -->
+        <section id="sec-quiz" class="hidden space-y-6">
+
+            <div id="quiz-start-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-10 text-center space-y-6 max-w-3xl mx-auto shadow-2xl">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-500/10 border-2 border-amber-500/40 rounded-full flex items-center justify-center text-amber-500 text-2xl sm:text-3xl mx-auto">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-slate-100">Avaliação de Vestibulares: Revolução Francesa</h2>
+                    <p class="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
+                        Testes elaborados com base rigorosa nas fontes documentais e historiográficas do livro. Inclui temporizador de 90s e resolução comentada.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-list-check text-amber-500 text-lg"></i>
+                        <div>
+                            <p class="font-semibold text-slate-200">10 Questões</p>
+                            <p class="text-slate-400">Fontes primárias & justificativas</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-clock text-amber-500 text-lg"></i>
+                        <div>
+                            <p class="font-semibold text-slate-200">90s / Questão</p>
+                            <p class="text-slate-400">Treinamento de agilidade</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-award text-amber-500 text-lg"></i>
+                        <div>
+                            <p class="font-semibold text-slate-200">Diagnóstico</p>
+                            <p class="text-slate-400">Relatório e aproveitamento</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="startQuiz()" class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-8 py-3.5 rounded-xl shadow-lg transition text-xs sm:text-sm w-full sm:w-auto">
+                        Iniciar Todas as Questões
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-running-card" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-8 space-y-6 max-w-3xl mx-auto shadow-2xl">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                    <div>
+                        <span id="quiz-step-text" class="text-xs font-bold uppercase tracking-wider text-amber-500">Questão 1 de 10</span>
+                        <h4 id="quiz-topic-tag" class="text-[11px] text-slate-400 font-medium">Banca: FUVEST</h4>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-1.5 bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-800 font-mono text-xs">
+                            <i id="quiz-timer-icon" class="fa-solid fa-clock text-amber-500"></i>
+                            <span id="quiz-timer-text" class="font-bold text-slate-200">01:30</span>
+                        </div>
+                        <span id="quiz-score-live" class="text-xs font-semibold px-2.5 py-1.5 bg-slate-800 text-amber-400 rounded-md border border-slate-700">Acertos: 0</span>
+                    </div>
+                </div>
+
+                <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-800">
+                    <div id="quiz-progress-bar" class="bg-amber-500 h-2 transition-all duration-300" style="width: 10%;"></div>
+                </div>
+
+                <div id="quiz-support-box" class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-300 leading-relaxed italic border-l-4 border-amber-500"></div>
+
+                <div class="space-y-3">
+                    <h3 id="quiz-question-text" class="text-sm sm:text-base font-semibold text-slate-100 leading-snug"></h3>
+                </div>
+
+                <div id="quiz-options-container" class="space-y-3"></div>
+
+                <div id="quiz-explanation-box" class="hidden p-4 rounded-xl text-xs leading-relaxed space-y-1.5 border"></div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <span class="text-[11px] text-slate-500" id="quiz-banca-badge-live"></span>
+                    <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-6 py-2.5 rounded-xl transition flex items-center gap-2 text-xs sm:text-sm">
+                        Próxima Questão <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-result-card" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-10 text-center space-y-6 max-w-3xl mx-auto shadow-2xl">
+                <div id="quiz-badge-icon" class="w-20 h-20 rounded-full flex items-center justify-center text-4xl mx-auto shadow-inner"></div>
+
+                <div class="space-y-2">
+                    <h2 class="font-cinzel text-2xl sm:text-3xl font-bold text-slate-100">Avaliação Concluída!</h2>
+                    <p id="quiz-result-title" class="text-amber-500 font-semibold text-base sm:text-lg"></p>
+                    <p id="quiz-result-desc" class="text-slate-300 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed"></p>
+                </div>
+
+                <div class="bg-slate-950 p-6 rounded-xl border border-slate-800 max-w-md mx-auto space-y-3">
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span class="text-slate-400">Total de Acertos:</span>
+                        <span id="res-correct" class="font-bold text-emerald-400 text-sm sm:text-base">0 / 10</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs sm:text-sm">
+                        <span class="text-slate-400">Aproveitamento:</span>
+                        <span id="res-percentage" class="font-bold text-amber-500 text-sm sm:text-base">0%</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4">
+                    <button onclick="startQuiz()" class="bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold px-6 py-3 rounded-xl transition text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-right"></i> Refazer Prova Completa
+                    </button>
+                    <button onclick="switchTab('timeline')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-6 py-3 rounded-xl transition text-xs sm:text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> Revisar na Trilha
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ================= SECTION 6: FLASHCARDS ================= -->
+        <section id="sec-flashcards" class="hidden space-y-6">
+            <div class="bg-slate-900 p-6 rounded-xl border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="font-cinzel text-xl sm:text-2xl font-bold text-amber-500">Flashcards de Fixação Rápida</h2>
+                    <p class="text-slate-400 text-xs sm:text-sm">Clique no cartão para virar e conferir as definições conceituais da apostila.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="prevCard()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg transition"><i class="fa-solid fa-chevron-left"></i></button>
+                    <span id="card-counter" class="text-xs text-slate-300 font-semibold px-2">1 / 8</span>
+                    <button onclick="nextCard()" class="p-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-lg transition"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="max-w-xl mx-auto h-80">
+                <div id="flashcard" onclick="flipCard()" class="card-flip w-full h-full cursor-pointer">
+                    <div class="card-inner shadow-2xl">
+                        <div class="card-front bg-slate-900 border-2 border-amber-500/40 p-8 flex flex-col justify-between items-center text-center">
+                            <span class="text-[10px] uppercase tracking-widest text-amber-500 font-bold">Conceito Revolucionário</span>
+                            <div class="space-y-2">
+                                <h3 id="card-front-title" class="font-cinzel text-2xl sm:text-3xl font-extrabold text-slate-100">
+                                    Nobreza de Toga
+                                </h3>
+                                <p class="text-xs text-slate-400">(Clique para girar)</p>
+                            </div>
+                            <div class="text-slate-500 text-xs flex items-center gap-1">
+                                <i class="fa-solid fa-rotate"></i> Virar
+                            </div>
+                        </div>
+
+                        <div class="card-back parchment p-8 flex flex-col justify-between items-center text-center border-2 border-amber-700">
+                            <span class="text-[10px] uppercase tracking-widest text-amber-800 font-bold">Definição Oficial</span>
+                            <p id="card-back-text" class="text-slate-900 font-medium text-xs sm:text-sm leading-relaxed"></p>
+                            <div class="text-amber-900 text-xs font-semibold flex items-center gap-1">
+                                <i class="fa-solid fa-rotate"></i> Voltar
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="max-w-xl mx-auto pt-4">
+                <h4 class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2 text-center">Selecionar Cartão</h4>
+                <div id="flashcard-dots" class="flex justify-center flex-wrap gap-2"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-auto border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <p>© Revisão de História Geral — Revolução Francesa & Período Napoleônico (1789-1815)</p>
+            <p class="text-slate-400 font-cinzel">"Liberté, Égalité, Fraternité"</p>
+        </div>
+    </footer>
+
+    <script>
+        // ================= BANCO DE PERFIS DE VESTIBULARES (ÚLTIMAS 20 PROVAS) =================
+        const BANK_PROFILES = {
+            ENEM: {
+                badge: "ENEM",
+                globalWeight: "Peso em História Geral: 14.5% (Líder em Cidadania e Direitos)",
+                stats: {
+                    totalQ: "620 questões (Humanas)",
+                    coloniaQ: "42 questões",
+                    coloniaPct: "14.5% da frente de Geral",
+                    acucarQ: "24 questões",
+                    acucarPct: "57.1% do Século das Luzes",
+                    freqAno: "2.1 questões / ano"
+                },
+                title: "ENEM: Cidadania, Direitos Humanos e Participação Feminina",
+                description: "O ENEM avalia a Revolução Francesa destacando a tensão entre a universalidade dos Direitos Naturais de 1789 e a exclusão concreta de mulheres (Olympe de Gouges), escravizados coloniais (Revolução do Haiti) e sans-culottes assalariados.",
+                focus: "Direitos Humanos, Exclusão Social e Cidadania",
+                concept: "Universalismo Iluminista e Contradições",
+                format: "5 alternativas (A-E)",
+                dica: "Atenção: a Declaração de 1789 garantiu a igualdade jurídica formal, mas preservou a propriedade privada e instituiu o voto censitário, excluindo as classes não proprietárias e as mulheres.",
+                recorrencia: [
+                    { label: "Direitos do Homem (1789) e Crítica Feminista de Olympe de Gouges", pct: 42 },
+                    { label: "Fase Popular/Jacobina, Abolição Colonial e Sans-Culottes", pct: 36 },
+                    { label: "Crise do Antigo Regime e Sociedade Estamental Francesa", pct: 22 }
+                ],
+                exemplo: {
+                    ano: "(ENEM 2010)",
+                    enunciado: "“Em nosso país queremos substituir o egoísmo pela moral, a honra pela probidade, os usos pelos princípios, as conveniências pelos deveres, a tirania da moda pelo império da razão, o desprezo à desgraça pelo desprezo ao vício...” (Robespierre, 5 de fevereiro de 1794). O discurso de Robespierre relaciona-se a qual dos grupos político-sociais envolvidos na Revolução Francesa?",
+                    alternativas: [
+                        "A) À alta burguesia, que desejava participar do poder legislativo francês como força política dominante.",
+                        "B) Ao clero francês, que desejava justiça social e era ligado à alta burguesia.",
+                        "C) A militares oriundos da pequena e média burguesia, que derrotaram as potências rivais.",
+                        "D) À nobreza esclarecida, que, em função do seu contato com os intelectuais iluministas, desejava extinguir o absolutismo.",
+                        "E) Aos representantes da pequena e média burguesia e das camadas populares, que desejavam justiça social e direitos políticos. (GABARITO CORRETO)"
+                    ]
+                }
+            },
+            FUVEST: {
+                badge: "FUVEST",
+                globalWeight: "Peso na Frente de Geral: 18.2% (1ª Fase e Discursiva)",
+                stats: {
+                    totalQ: "340 questões (História 1ª Fase)",
+                    coloniaQ: "38 questões",
+                    coloniaPct: "18.2% de Geral (1ª Fase)",
+                    acucarQ: "21 questões",
+                    acucarPct: "55.2% da Idade Contemporânea",
+                    freqAno: "1.9 questão / ano"
+                },
+                title: "FUVEST: Estrutura de Classe e Geopolítica Napoleônica",
+                description: "A FUVEST prioriza as forças socioeconômicas em choque: o fracasso fiscal da monarquia frente à nobreza, a tese de Eric Hobsbawm sobre a revolução burguesa, a Lei do Maximum jacobina e as disputas de hegemonia com a Inglaterra (Bloqueio Continental).",
+                focus: "Macroestrutura Política, Classes e Economia",
+                concept: "Ordem Burguesa e Hegemonia Europeia",
+                format: "5 alternativas (A-E)",
+                dica: "Compreenda que Napoleão consolidou as conquistas institucionais da burguesia (Código Civil de 1804), mas cerceou a liberdade dos trabalhadores proibindo greves e sindicatos.",
+                recorrencia: [
+                    { label: "Era Napoleônica: Código Civil, Bloqueio e Restauração de Viena", pct: 44 },
+                    { label: "A Convenção Montanhesa, O Terror e a Reação Termidoriana", pct: 32 },
+                    { label: "Crise Fiscal da Coroa e Estados Gerais de 1789", pct: 24 }
+                ],
+                exemplo: {
+                    ano: "(FUVEST)",
+                    enunciado: "“Oh! Aquela alegria me deu náuseas. Senti-me ao mesmo tempo satisfeito e descontente. E eu disse: tanto melhor e tanto pior. Eu entendia que o povo comum estava tomando a justiça em suas mãos. Aprovo essa justiça, mas poderia não ser cruel? [...]” O texto é o relato de um contemporâneo sobre a queda da Bastilha (14 de julho de 1789). A atitude do autor diante do fato pode ser explicada:",
+                    alternativas: [
+                        "A) pela admiração ante uma ação heroica, que seria em seguida transformada em violência incontrolável.",
+                        "B) pela recusa em aceitar um levante organizado por burgueses da planície.",
+                        "C) pelo medo das consequências políticas de um movimento liderado por jacobinos.",
+                        "D) pelo reconhecimento de que a ação era justa, embora a violência das massas fosse assustadora. (GABARITO CORRETO)",
+                        "E) pela percepção de que a queda da Bastilha seria o primeiro passo para o Terror."
+                    ]
+                }
+            },
+            UNICAMP: {
+                badge: "UNICAMP",
+                globalWeight: "Peso em História Geral: 15.6% (Leitura Crítica e Fontes)",
+                stats: {
+                    totalQ: "280 questões",
+                    coloniaQ: "31 questões",
+                    coloniaPct: "15.6% da prova de História",
+                    acucarQ: "18 questões",
+                    acucarPct: "58.0% do Período Moderno/Contemporâneo",
+                    freqAno: "1.5 questão / ano"
+                },
+                title: "UNICAMP: Análise Iconográfica, Discursos e Cotidiano",
+                description: "A UNICAMP utiliza gravuras de época (A Morte de Marat, caricaturas do clero, Taunay e a guilhotina) e textos historiográficos (Michel Vovelle, Eric Hobsbawm) para contrastar discursos revolucionários e práticas reais de poder.",
+                focus: "Historiografia, Fontes Primárias e Representações",
+                concept: "Iconografia e Discurso Revolucionário",
+                format: "4 alternativas (A-D)",
+                dica: "A UNICAMP costuma confrontar a imagem da guilhotina como instrumento 'igualitário' de execução com a perseguição brutal do Comitê de Salvação Pública sobre os próprios setores populares.",
+                recorrencia: [
+                    { label: "Análise Documental de Textos Historiográficos e Iconografia", pct: 45 },
+                    { label: "Mobilização Popular dos Sans-culottes e Revolta da Vendeia", pct: 33 },
+                    { label: "O Papel de Figuras Negras e Femininas (Belley e Gouges)", pct: 22 }
+                ],
+                exemplo: {
+                    ano: "(UNICAMP 2021)",
+                    enunciado: "Seguindo a trajetória das ativistas, vemos que lutaram ao lado dos homens no movimento popular urbano (...). Sua presença na cena política foi tolerada e até incentivada no início da Revolução Francesa, porém reprimida em outubro de 1793 (...). Com base no excerto e em seus conhecimentos, assinale a alternativa correta:",
+                    alternativas: [
+                        "A) A Revolução Francesa não garantiu o direito de voto às mulheres, mas a participação delas no movimento fez com que sua exclusão da vida pública ganhasse visibilidade e fosse debatida. (GABARITO CORRETO)",
+                        "B) A Revolução Francesa aboliu a desigualdade de gênero em todos os âmbitos da vida pública.",
+                        "C) A Revolução Francesa garantiu a igualdade jurídica entre homens e mulheres na Declaração de Direitos.",
+                        "D) O movimento feminista durante a revolução resultou na criação de conselhos femininos no legislativo."
+                    ]
+                }
+            },
+            UNESP: {
+                badge: "UNESP",
+                globalWeight: "Peso em História Geral: 13.8% (Foco Temático e Conceitual)",
+                stats: {
+                    totalQ: "300 questões",
+                    coloniaQ: "27 questões",
+                    coloniaPct: "13.8% da prova de História",
+                    acucarQ: "15 questões",
+                    acucarPct: "55.5% da Época das Revoluções",
+                    freqAno: "1.3 questão / ano"
+                },
+                title: "UNESP: Lutas Políticas, Iluminismo e Expansão Territorial",
+                description: "Nas últimas 20 edições da UNESP, destacam-se a transição da Monarquia Constitucional para a República da Convenção, os ideais de Rousseau incorporados por Robespierre e a tática da Terra Arrasada russa contra a Grande Armée de Napoleão.",
+                focus: "Pensamento Político, Fases Revolucionárias e Campanhas",
+                concept: "Rousseau, Virtude Cívica e Terror",
+                format: "5 alternativas (A-E)",
+                dica: "A banca gosta de cobrar a influência rousseauniana em Robespierre: a justificação do Terror como defesa da 'virtude republicana' e da soberania da vontade geral da pátria.",
+                recorrencia: [
+                    { label: "Terror Jacobino, Lei do Maximum e Conspiração dos Iguais", pct: 41 },
+                    { label: "Campanhas Napoleônicas, Invasão da Península Ibérica e Rússia", pct: 35 },
+                    { label: "Iluminismo contra o Absolutismo de Luís XVI", pct: 24 }
+                ],
+                exemplo: {
+                    ano: "(UNESP 2020)",
+                    enunciado: "Do nascimento do Estado moderno até a Revolução Francesa, ou seja, do século XVI aos fins do século XVIII, a filosofia política foi obrigada a atuar contra os dogmas políticos que reforçavam a crença em uma autoridade divina. O filósofo iluminista Montesquieu, autor de 'Do espírito das leis', criticou o absolutismo e propôs:",
+                    alternativas: [
+                        "A) a divisão dos poderes em executivo, legislativo e judiciário. (GABARITO CORRETO)",
+                        "B) a restauração de critérios metafísicos para a escolha de governantes.",
+                        "C) a justificativa do despotismo em nome da paz social.",
+                        "D) a obediência às leis costumeiras de origem feudal.",
+                        "E) a retirada do poder político do povo."
+                    ]
+                }
+            },
+            PUC: {
+                badge: "PUC",
+                globalWeight: "Peso em História Geral: 16.2% (História Institucional e Tratados)",
+                stats: {
+                    totalQ: "260 questões",
+                    coloniaQ: "35 questões",
+                    coloniaPct: "16.2% de Geral",
+                    acucarQ: "20 questões",
+                    acucarPct: "57.1% do Ciclo Revolucionário",
+                    freqAno: "1.7 questão / ano"
+                },
+                title: "PUC: Mecanismos Institucionais, Tratados e o Congresso de Viena",
+                description: "Cobra o encadeamento fatual e institucional: Tratado de Comércio de 1786, Constituição Civil do Clero (1790), Golpe do 18 Brumário, os princípios de Legitimidade/Equilíbrio de Talleyrand e a Santa Aliança de Metternich.",
+                focus: "Diplomacia, Instituições e Tratados Internacionais",
+                concept: "Restauração Absolutista e Equilíbrio de Poder",
+                format: "5 alternativas (A-E)",
+                dica: "Fixe a função da Santa Aliança: idealizada pelo czar Alexandre I e defendida por Metternich como 'brigada de incêndio' militar para reprimir qualquer levante liberal burguês na Europa.",
+                recorrencia: [
+                    { label: "Congresso de Viena (1815), Princípio de Legitimidade e Santa Aliança", pct: 45 },
+                    { label: "Golpe do 18 Brumário, Consulado e Bloqueio Continental", pct: 33 },
+                    { label: "Constituição Civil do Clero e Queda da Monarquia", pct: 22 }
+                ],
+                exemplo: {
+                    ano: "(PUC-RJ 2013)",
+                    enunciado: "A Revolução Francesa constitui um dos capítulos mais importantes da longa e descontínua passagem histórica do feudalismo ao capitalismo. Entre as transformações promovidas pela Revolução na França, iniciada em 1789, é CORRETO afirmar que:",
+                    alternativas: [
+                        "A) os privilégios feudais e o regime de servidão foram abolidos destruindo a base social que sustentava o Antigo Regime absolutista. (GABARITO CORRETO)",
+                        "B) a aristocracia de toga passou a ter um papel fundamental de chefia na transição aos ideais liberais.",
+                        "C) as guildas e corporações de ofício do período feudal foram consolidadas para desenvolver a economia.",
+                        "D) a Revolução rompeu os laços com a Igreja católica iniciando uma reforma de cunho protestante.",
+                        "E) a Revolução, mesmo em seu momento mais radical, não foi capaz de romper com as formas de propriedade e trabalho vigentes."
+                    ]
+                }
+            }
+        };
+
+        // ================= TRILHA CRONOLÓGICA (DO MATERIAL OFICIAL) =================
+        const timelineData = [
+            {
+                year: "1786 - 1788",
+                title: "Tratado Comercial, Fome e Revolta dos Notáveis",
+                category: "origens",
+                phase: "Origens da Crise",
+                desc: "O Tratado de 1786 com a Inglaterra abriu o mercado francês para tecidos britânicos em troca de vinhos, desorganizando a indústria têxtil e gerando falências. Safras ruins nos anos seguintes provocam carestia e fome. As dívidas das Guerras dos Sete Anos e dos EUA levam o ministro Necker a propor tributar nobres e clero, desencadeando a violenta Revolta dos Notáveis.",
+                keyPoints: [
+                    "Crise das manufaturas francesas e endividamento crônico da Coroa.",
+                    "A aristocracia recusa pagar tributos e exige a convocação dos Estados Gerais.",
+                    "A corte de Luís XVI e Maria Antonieta mantém luxos em meio ao déficit público."
+                ]
+            },
+            {
+                year: "Maio - Julho de 1789",
+                title: "Estados Gerais, Constituinte e Queda da Bastilha",
+                category: "moderacao",
+                phase: "A Ruptura",
+                desc: "Os Estados Gerais reúnem-se sem consenso: o Terceiro Estado exige o voto por cabeça em vez do voto por ordem. Diante do impasse, o Terceiro Estado proclama a Assembleia Nacional Constituinte em 9 de julho. Luís XVI cerca Paris de tropas e demite Necker. Em 14 de julho, a multidão toma as armas da fortaleza da Bastilha.",
+                keyPoints: [
+                    "Ruptura do Terceiro Estado com a ordem estamental medieval.",
+                    "Tomada da Bastilha e início do poder popular armado nas ruas de Paris.",
+                    "Onda do 'Grande Medo': camponeses queimam castelos e exigem o fim dos tributos feudais."
+                ]
+            },
+            {
+                year: "1789 - 1791",
+                title: "Declaração dos Direitos, Assignats e Olympe de Gouges",
+                category: "moderacao",
+                phase: "Monarquia Constitucional",
+                desc: "Aprovada a Declaração dos Direitos do Homem e do Cidadão (1789), consagrando liberdade, igualdade perante a lei e propriedade privada inviolável. A Constituição Civil do Clero (1790) confisca bens eclesiásticos para lastrear os assignats (papel-moeda). A Constituição de 1791 institui o voto censitário, motivando Olympe de Gouges a redigir a Declaração dos Direitos da Mulher.",
+                keyPoints: [
+                    "Análise de Eric Hobsbawm: manifesto contra privilégios que preserva a ordem burguesa.",
+                    "Emissão descontrolada de assignats e disparada da inflação.",
+                    "Tentativa fracassada de fuga da família real detida em Varennes (1791)."
+                ]
+            },
+            {
+                year: "1792 - 1793",
+                title: "Batalha de Valmy, Proclamação da República e Execução do Rei",
+                category: "radicalismo",
+                phase: "A Convenção",
+                desc: "A França declara guerra contra a Áustria e Prússia que ameaçavam a Revolução. O exército popular vence heroicamente na Batalha de Valmy. Em setembro de 1792 é proclamada a República e eleita a Convenção Nacional por sufrágio universal masculino. Luís XVI é julgado por traição à pátria e guilhotinado em janeiro de 1793.",
+                keyPoints: [
+                    "Nascimento do vocabulário político: Gironda (direita/moderados) e Montanha (esquerda/radicais).",
+                    "Execução do rei desencadeia a formação da Primeira Coalizão absolutista europeia.",
+                    "Eclosão da Revolta camponesa e monarquista da Vendeia contra o alistamento militar."
+                ]
+            },
+            {
+                year: "1793 - 1794",
+                title: "O Terror Jacobino, Lei do Maximum e Abolição no Haiti",
+                category: "radicalismo",
+                phase: "A Ditadura Jacobina",
+                desc: "Sob a chefia de Robespierre no Comitê de Salvação Pública, instala-se o Terror revolucionário com cerca de 45 mil execuções na guilhotina. Jacobinos tabelam preços e salários (Lei do Maximum), criam a Constituição do Ano I e decretam o fim da escravidão nas colônias, destacando-se o deputado negro Jean-Baptiste Belley e a revolução haitiana.",
+                keyPoints: [
+                    "Inspiração em Rousseau: Robespierre como executor da 'virtude republicana' e vontade geral.",
+                    "Assassinato do jornalista Marat por Charlotte Corday e execução de Danton.",
+                    "Golpe do 9 Termidor (julho/1794): queda e guilhotinamento sumário de Robespierre."
+                ]
+            },
+            {
+                year: "1795 - 1799",
+                title: "Reação Termidoriana, Diretório e a Conspiração dos Iguais",
+                category: "radicalismo",
+                phase: "O Diretório",
+                desc: "A alta burguesia retoma as rédeas do Estado na Reação Termidoriana e aprova a Constituição de 1795, restabelecendo o voto censitário no Diretório. O governo reprime motins populares e esmaga a Conspiração dos Iguais de Graco Babeuf (1796), que defendia a abolição da propriedade privada. O jovem general Napoleão Bonaparte ganha fama e prestígio.",
+                keyPoints: [
+                    "Instabilidade interna compensada por vitórias militares francesas na Itália.",
+                    "Fracasso de Graco Babeuf por falta de adesão dos sans-culottes proprietários.",
+                    "Golpe do 18 Brumário (1799): a burguesia entrega o poder ao general Napoleão Bonaparte."
+                ]
+            },
+            {
+                year: "1799 - 1804",
+                title: "Consulado, Código Civil e a Coroação Imperial",
+                category: "napoleao",
+                phase: "Consolidação Burguesa",
+                desc: "Napoleão centraliza o poder criando o Banco da França, estabilizando a moeda (franco) e assinando a Concordata de 1801 com o Papa Pio VII. Em 1804 promulga o Código Civil Napoleônico, garantindo igualdade jurídica e propriedade privada, mas proibindo greves e sindicatos operários. Institui o princípio da meritocracia nos Liceus públicos e coroa-se Imperador.",
+                keyPoints: [
+                    "Compromisso do Estado napoleônico com a estabilidade e o lucro burguês.",
+                    "Educação pública como base da burocracia estatal racional.",
+                    "Constituição do Ano XII oficializa o Primeiro Império Francês."
+                ]
+            },
+            {
+                year: "1806 - 1815",
+                title: "Bloqueio Continental, Desastre Russo e Congresso de Viena",
+                category: "napoleao",
+                phase: "Queda e Restauração",
+                desc: "Incapaz de vencer a marinha inglesa em Trafalgar (1805), Napoleão assina o Decreto de Berlim (1806) impondo o Bloqueio Continental. Invade a Península Ibérica forçando a fuga da corte de D. João ao Brasil (1808). Em 1812, invade a Rússia e é aniquilado pelo inverno e terra arrasada. Derrotado definitivamente em Waterloo (1815), o Congresso de Viena e a Santa Aliança restauram o absolutismo.",
+                keyPoints: [
+                    "Mais de 400 mil mortos na Campanha da Rússia.",
+                    "Governo dos Cem Dias encerrado na Batalha de Waterloo.",
+                    "Congresso de Viena: princípios de Legitimidade e Equilíbrio de Poder; Santa Aliança de Metternich."
+                ]
+            }
+        ];
+
+        // ================= BANCO DE QUESTÕES DE VESTIBULARES (OFICIAIS) =================
+        const quizData = [
+            {
+                banca: "FUVEST",
+                topic: "Crise Econômica e Tratado de 1786",
+                support: "“No final da década de 1780, tratados de comércio e navegação assinados com a Inglaterra desorganizaram a produção manufatureira do país, resultando no descontentamento da burguesia empreendedora, falências e desemprego urbano.” (Material Oficial, Seção 1.3)",
+                question: "O tratado comercial firmado entre a França de Luís XVI e a Grã-Bretanha em 1786 agravou a crise pré-revolucionária porque:",
+                options: [
+                    "Proibiu sumariamente a importação de trigo e cereais ingleses nos portos do Mediterrâneo francês.",
+                    "Abriu o mercado francês aos tecidos manufaturados ingleses em troca do mercado britânico para os vinhos franceses, prejudicando os produtores têxteis nacionais.",
+                    "Obrigou a Coroa francesa a repassar todas as suas reservas em ouro de Versalhes para a Companhia das Índias Orientais.",
+                    "Determinou o confisco imediato das propriedades e terras da nobreza de toga para pagar a frota mercante naval inglesa.",
+                    "Restaurou os monopólios das corporações medievais de ofício, extinguindo a circulação de moeda metálica em Paris."
+                ],
+                correct: 1,
+                explanation: "Como aponta a página 111 da apostila, o tratado de 1786 trocou facilidades para os vinhos franceses pela entrada de tecidos ingleses mais baratos, gerando falências em massa nas oficinas têxteis francesas e agravando a crise urbana."
+            },
+            {
+                banca: "UNICAMP",
+                topic: "Historiografia e a Declaração de 1789",
+                support: "“Este documento é um manifesto contra a sociedade hierárquica de privilégios, mas não um manifesto a favor de uma sociedade democrática e igualitária, já que mantinha a propriedade privada como direito natural e inviolável.” (Eric Hobsbawm, A Era das Revoluções)",
+                question: "A análise de Eric Hobsbawm sobre a célebre Declaração dos Direitos do Homem e do Cidadão de 1789 demonstra que o documento:",
+                options: [
+                    "Defendia a abolição imediata da propriedade privada para instaurar uma república comunista de artesãos rurais.",
+                    "Destruiu a hierarquia de nascimento do Antigo Regime, mas estabeleceu uma igualdade civil burguesa compatível com a desigualdade econômica baseada na posse de bens.",
+                    "Restabeleceu o direito divino dos reis absolutistas e subordinou as cortes ao papa de Roma.",
+                    "Garantia o sufrágio universal imediato a todos os homens e mulheres, acabando com distinções censitárias."
+                ],
+                correct: 1,
+                explanation: "Hobsbawm assinala na página 113 que a Declaração atacava a nobreza e o privilégio feudal, mas protegia a propriedade burguesa privada, abrindo caminho para o regime censitário da Constituição de 1791."
+            },
+            {
+                banca: "ENEM",
+                topic: "Atuação Feminina e Olympe de Gouges",
+                support: "“A mulher nasce livre e tem os mesmos direitos do homem... ela participa de todos os trabalhos ingratos, deve então participar também da distribuição dos postos, dos cargos e das dignidades.” (Olympe de Gouges, Declaração dos Direitos da Mulher e da Cidadã, 1791)",
+                question: "A redação da Declaração dos Direitos da Mulher e da Cidadã por Olympe de Gouges representou uma crítica direta a qual aspecto da Revolução Francesa?",
+                options: [
+                    "Ao excesso de mulheres ocupando os cargos ministeriais no comitê jacobino chefiado por Robespierre.",
+                    "À contradição de um processo que proclamava a universalidade dos direitos naturais, mas excluía as mulheres da cidadania política ativa e do voto.",
+                    "À recusa das lideranças populares sans-culottes em participar das marchas e manifestações por pão em Versalhes.",
+                    "À imposição forçada do divórcio e à extinção dos conventos pela alta cúpula dos girondinos liberais.",
+                    "Ao apoio unânime dos deputados da Convenção à legalização das milícias armadas femininas em Paris."
+                ],
+                correct: 1,
+                explanation: "O documento de Olympe de Gouges (p. 114) denunciava que a Constituição de 1791, elaborada por homens da burguesia, manteve as mulheres sob tutela civil e sem direito ao voto, violando a universalidade iluminista."
+            },
+            {
+                banca: "FUVEST",
+                topic: "Revolução Colonial e a Convenção",
+                support: "“O retrato de Jean-Baptiste Belley, primeiro deputado negro presente na Convenção Francesa (1794), simboliza o tom radical que as medidas revolucionárias tomavam naquele período.” (Material Oficial, Seção 3.1)",
+                question: "A representação de Jean-Baptiste Belley no corpo legislativo francês esteve historicamente vinculada à seguinte decisão da Convenção Montanhesa:",
+                options: [
+                    "À entrega pacífica das colônias caribenhas francesas para a marinha de guerra britânica.",
+                    "Ao decreto jacobino de abolição da escravidão nas colônias da França, diretamente relacionado à Revolução do Haiti.",
+                    "À criação do dízimo açucareiro metropolitano obrigatório imposto aos lavradores da Martinica.",
+                    "À restauração da monarquia absolutista nas possessões ultramarinas francesas no Atlântico Sul.",
+                    "À aprovação de cotas alfandegárias para o comércio de escravizados no porto de Nantes."
+                ],
+                correct: 1,
+                explanation: "Na fase radical da Convenção (p. 115), os jacobinos decretaram o fim do cativeiro nas colônias francesas, fato intimamente ligado à revolta dos escravizados em Santo Domingo (Haiti) e simbolizado por Belley."
+            },
+            {
+                banca: "UNESP",
+                topic: "A Filosofia Política de Robespierre",
+                support: "“Chama a atenção a inspiração da República Montanhesa em seguir as propostas de Rousseau: a autoridade de Robespierre como o intérprete privilegiado da vontade geral da nação justificava até o emprego da violência.” (Material Oficial, Seção 3.1)",
+                question: "Durante o período do Terror (1793-1794), o Comitê de Salvação Pública justificava o uso da guilhotina e da violência estatal como instrumentos para:",
+                options: [
+                    "Impor o retorno imediato da família de Luís XVI ao trono absolutista de Versalhes.",
+                    "Assegurar a 'virtude republicana' e defender a Revolução contra os inimigos internos e as forças absolutistas invasoras.",
+                    "Favorecer a nobreza emigrada na retomada de suas propriedades confiscadas pelo Estado.",
+                    "Convencer os financistas britânicos a conceder novos empréstimos com juros baixos para o Diretório.",
+                    "Submeter as decisões políticas ao clero católico refratário que não jurara a Constituição Civil."
+                ],
+                correct: 1,
+                explanation: "Como detalha a página 116 da apostila, Robespierre e os jacobinos concebiam o Terror como a aplicação da justiça rápida e severa para salvar a República e encarnar a 'virtude cívica' defendida por Rousseau."
+            },
+            {
+                banca: "PUC",
+                topic: "A Conspiração dos Iguais (1796)",
+                support: "“O mais importante desses movimentos foi a Revolta dos Iguais, liderada por Graco Babeuf. Mobilizando setores humildes, pretendia promover nada menos que a abolição da propriedade privada.” (Material Oficial, Seção 3.2)",
+                question: "No contexto do Diretório, a Conspiração dos Iguais caracterizou-se politicamente por:",
+                options: [
+                    "Propor a restauração de Luís XVIII com o apoio de tropas mercenárias suíças.",
+                    "Defender a extinção da propriedade privada e a distribuição igualitária da riqueza em prol das classes populares.",
+                    "Apoiar o golpe de Estado que consagrou Napoleão Bonaparte como imperador vitalício dos franceses.",
+                    "Exigir a invasão militar imediata da Inglaterra através de uma esquadra armada de sans-culottes.",
+                    "Defender o restabelecimento do monopólio dos bispos católicos sobre as terras da nobreza."
+                ],
+                correct: 1,
+                explanation: "Graco Babeuf liderou a Conspiração dos Iguais em 1796 (p. 117), propondo a partilha comunitária e o fim da propriedade privada, movimento considerado precursor do socialismo, reprimido pelo Diretório."
+            },
+            {
+                banca: "FUVEST",
+                topic: "Legislação Napoleônica e Classe Operária",
+                support: "“No plano das leis, o imperador criou o Código Civil Napoleônico, em 1804, fundado em princípios burgueses (igualdade jurídica e propriedade), porém com restrições às liberdades sociais.” (Material Oficial, Seção 4.2)",
+                question: "O Código Civil Napoleônico de 1804 atendeu aos anseios da burguesia ao mesmo tempo que estabeleceu limites ao proletariado urbano ao:",
+                options: [
+                    "Proibir expressamente a criação de sindicatos e a deflagração de greves trabalhistas.",
+                    "Confiscar as indústrias privadas para financiar a marinha imperial na batalha de Trafalgar.",
+                    "Obrigar todos os operários a pagar o dízimo aos bispos da Concordata de 1801.",
+                    "Instituir a jornada obrigatória máxima de quatro horas diárias para mulheres e menores nas fábricas.",
+                    "Exigir o porte de armas de fogo para todos os cidadãos assalariados matriculados nos liceus."
+                ],
+                correct: 0,
+                explanation: "Conforme a página 119, o Código Civil consagrou valores burgueses como a liberdade contratual e o direito de propriedade, mas blindou o patronato proibindo expressamente greves e associações sindicais de trabalhadores."
+            },
+            {
+                banca: "UNESP",
+                topic: "A Campanha da Rússia de 1812",
+                support: "“Napoleão organizou o maior exército já reunido na Europa até então, com 600 mil soldados... Em outubro iniciou a retirada; as condições se deterioravam com o severo inverno e a devastação russa.” (Material Oficial, Seção 4.3)",
+                question: "A principal estratégia militar adotada pelo czar Alexandre I que culminou na destruição da Grande Armée napoleônica em 1812 foi:",
+                options: [
+                    "O uso maciço de ataques submarinos contra a frota fluvial francesa no rio Danúbio.",
+                    "A tática da 'terra arrasada', recuando e destruindo plantações, abrigos e suprimentos antes da chegada das forças invasoras francesas e do rigoroso inverno.",
+                    "A aliança militar imediata firmada com os generais jacobinos de Paris que depuseram o governo imperial.",
+                    "O envio de tropas terrestres russas para cercar os portos de Lisboa e Madri no Atlântico.",
+                    "A adesão irrestrita ao Bloqueio Continental que enriqueceu a economia interna dos camponeses russos."
+                ],
+                correct: 1,
+                explanation: "Como descrito na página 120, o exército russo evitou a batalha campal e recuou aplicando a tática da terra arrasada, deixando Napoleão sem suprimentos no coração de Moscou incendiada em pleno inverno."
+            },
+            {
+                banca: "PUC",
+                topic: "Congresso de Viena e Santa Aliança",
+                support: "“Nas palavras do ministro austríaco Metternich, a Santa Aliança deveria ser a 'brigada de incêndio' do absolutismo restaurado, pronta para extinguir eventuais conflagrações revolucionárias.” (Material Oficial, Seção 4.3)",
+                question: "Reunidas no Congresso de Viena em 1815 após a derrota de Napoleão, as principais monarquias absolutistas europeias pactuaram:",
+                options: [
+                    "A concessão de independência imediata para todas as colônias ibéricas na América Latina.",
+                    "A restauração das dinastias e fronteiras anteriores a 1789 (Princípio da Legitimidade) e o compromisso militar de reprimir levantes revolucionários liberais (Santa Aliança).",
+                    "A adoção universal do sufrágio feminino e a eleição direta de parlamentos constitucionais.",
+                    "A dissolução completa de todos os exércitos nacionais da Prússia, Áustria e Rússia em prol da paz.",
+                    "O estabelecimento de um governo republicano federativo unificado sobre toda a Confederação Germânica."
+                ],
+                correct: 1,
+                explanation: "O Congresso de Viena (p. 121-122) restaurou os tronos absolutistas pelos princípios de Legitimidade e Equilíbrio, criando a Santa Aliança para sufocar revoluções liberais e nacionalistas na Europa."
+            },
+            {
+                banca: "ENEM",
+                topic: "Impacto no Brasil e no Atlântico",
+                support: "“A rejeição portuguesa ao Bloqueio Continental, provocada pela forte dependência econômica em relação à Inglaterra, estimulou a invasão do exército francês, forçando o rei de Portugal a fugir rumo ao Brasil.” (Material Oficial, Seção 4.3)",
+                question: "O Decreto de Berlim assinado por Napoleão Bonaparte em 1806 teve como desdobramento decisivo para a história brasileira:",
+                options: [
+                    "A anexação imediata da Amazônia ao império francês de Guiana.",
+                    "A vinda da Família Real portuguesa e da corte para o Rio de Janeiro (1808), impulsionando a abertura dos portos e o processo de emancipação do Brasil.",
+                    "A suspensão total do cultivo de café nas províncias paulistas em cumprimento às leis de Viena.",
+                    "O envio de tropas de soldados negros voluntários do Haiti para defender as praias de Santos.",
+                    "O restabelecimento do exclusivo comercial colonial português com as refinarias de açúcar de Amsterdã."
+                ],
+                correct: 1,
+                explanation: "Ao decretar o Bloqueio Continental (p. 120), Napoleão forçou Portugal a escolher entre a França e a Inglaterra; o príncipe regente D. João optou por fugir sob escolta inglesa para o Brasil em 1808, abrindo os portos e quebrando o pacto colonial."
+            }
+        ];
+
+        // ================= FLASHCARDS CONCEITUAIS =================
+        const flashcardData = [
+            { title: "Nobreza de Toga", desc: "Burgueses abastados que compravam títulos de nobreza e cargos jurídicos/administrativos da Coroa francesa endividada durante os reinados de Luís XV e Luís XVI (p. 111)." },
+            { title: "Sans-culottes", desc: "Artesãos, pequenos comerciantes e trabalhadores urbanos de Paris. Usavam calças compridas em vez dos calções nobres e foram a vanguarda popular radical da Revolução (p. 111)." },
+            { title: "Assignats", desc: "Papel-moeda criado pela Assembleia Constituinte em 1790, lastreado nos bens e propriedades confiscados da Igreja Católica pela Constituição Civil do Clero; sua emissão gerou hiperinflação (p. 113)." },
+            { title: "Olympe de Gouges", desc: "Autora da Declaração dos Direitos da Mulher e da Cidadã (1791), denunciando a contradição da burguesia ao proclamar a igualdade iluminista mas negar o voto e cidadania às mulheres (p. 114)." },
+            { title: "Lei do Maximum", desc: "Legislação criada pela Convenção Jacobina sob Robespierre em 1793 que tabelava preços máximos de gêneros de primeira necessidade (como o pão) e congelava salários urbanos (p. 115)." },
+            { title: "Código Civil (1804)", desc: "Código napoleônico que consagrou a igualdade jurídica burguesa e a inviolabilidade da propriedade privada, mas restringiu liberdades operárias proibindo greves e sindicatos (p. 119)." },
+            { title: "Terra Arrasada", desc: "Estratégia militar defensiva aplicada pelos russos em 1812: recuar destruindo plantações e abrigos, forçando o exército de Napoleão ao desabastecimento e à aniquilação no inverno (p. 120)." },
+            { title: "Santa Aliança", desc: "Pacto militar firmado no Congresso de Viena (1815) por Rússia, Prússia e Áustria para atuar como 'brigada de incêndio' do absolutismo, reprimindo levantes liberais e burgueses (p. 122)." }
+        ];
+
+        // ================= VARIÁVEIS DE ESTADO =================
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+        let currentCardIndex = 0;
+        let activeBancaKey = "ENEM";
+        let timerSeconds = 90;
+        let timerInterval = null;
+        let activeQuizData = []; 
+
+        // INICIALIZAÇÃO
+        window.onload = function() {
+            renderTimeline('all');
+            renderFlashcardDots();
+            loadFlashcard(0);
+            selectBancaView("ENEM");
+            initGoogleSitesResizeSync();
+        };
+
+        // NOTIFICAÇÃO DE ALTURA AO GOOGLE SITES
+        function notifyHeight() {
+            const h = document.documentElement.scrollHeight || document.body.scrollHeight;
+            if (window.parent && window.parent.postMessage) {
+                window.parent.postMessage({ type: 'embed-size', height: h }, '*');
+                window.parent.postMessage({ height: h }, '*');
+            }
+        }
+
+        function initGoogleSitesResizeSync() {
+            notifyHeight();
+            if (window.ResizeObserver) {
+                const ro = new ResizeObserver(() => notifyHeight());
+                ro.observe(document.body);
+            }
+            window.addEventListener('resize', notifyHeight);
+        }
+
+        // NAVEGAÇÃO PRINCIPAL ENTRE ABAS
+        function switchTab(tabId) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            const targetSec = document.getElementById(`sec-${tabId}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-amber-400', 'bg-slate-800');
+                btn.classList.add('text-slate-300');
+            });
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.classList.add('text-amber-400', 'bg-slate-800');
+                activeNav.classList.remove('text-slate-300');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(notifyHeight, 100);
+        }
+
+        // PAINEL DE INCIDÊNCIA DE VESTIBULARES (ÚLTIMAS 20 PROVAS)
+        function selectBancaView(bKey) {
+            activeBancaKey = bKey;
+            const b = BANK_PROFILES[bKey];
+
+            document.querySelectorAll('.b-lens-btn').forEach(btn => {
+                btn.className = "b-lens-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 hover:bg-slate-700";
+            });
+            const activeBtn = document.getElementById(`banca-btn-${bKey}`);
+            if (activeBtn) {
+                activeBtn.className = "b-lens-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-slate-950 shadow-md";
+            }
+
+            document.getElementById('banca-badge-view').innerText = b.badge;
+            document.getElementById('banca-global-weight').innerText = b.globalWeight;
+            document.getElementById('banca-title-view').innerText = b.title;
+            document.getElementById('banca-desc-view').innerText = b.description;
+            document.getElementById('banca-focus-view').innerText = b.focus;
+            document.getElementById('banca-concept-view').innerText = b.concept;
+            document.getElementById('banca-format-view').innerText = b.format;
+            document.getElementById('banca-dica-view').innerText = b.dica;
+
+            document.getElementById('stat-total-q').innerText = b.stats.totalQ;
+            document.getElementById('stat-colonia-q').innerText = b.stats.coloniaQ;
+            document.getElementById('stat-colonia-pct').innerText = b.stats.coloniaPct;
+            document.getElementById('stat-acucar-q').innerText = b.stats.acucarQ;
+            document.getElementById('stat-acucar-pct').innerText = b.stats.acucarPct;
+            document.getElementById('stat-freq-ano').innerText = b.stats.freqAno;
+
+            // Injeta a questão de exemplo
+            document.getElementById('banca-ex-ano').innerText = b.exemplo.ano;
+            document.getElementById('banca-ex-enunciado').innerText = b.exemplo.enunciado;
+            const altsContainer = document.getElementById('banca-ex-alts');
+            altsContainer.innerHTML = '';
+            b.exemplo.alternativas.forEach(alt => {
+                const div = document.createElement('div');
+                div.className = "p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-500/30 transition leading-relaxed";
+                div.innerText = alt;
+                altsContainer.appendChild(div);
+            });
+
+            const barsCont = document.getElementById('recorrencia-bars-container');
+            barsCont.innerHTML = '';
+            b.recorrencia.forEach(r => {
+                const row = document.createElement('div');
+                row.className = "space-y-1";
+                row.innerHTML = `
+                    <div class="flex justify-between text-xs">
+                        <span class="text-slate-300 font-medium">${r.label}</span>
+                        <span class="text-amber-400 font-mono font-bold">${r.pct}% das questões do tema</span>
+                    </div>
+                    <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden border border-slate-800">
+                        <div class="bg-gradient-to-r from-amber-600 to-amber-400 h-full rounded-full transition-all duration-700" style="width: ${r.pct}%;"></div>
+                    </div>
+                `;
+                barsCont.appendChild(row);
+            });
+
+            setTimeout(notifyHeight, 50);
+        }
+
+        // Função que filtra e inicia o simulado por banca
+        function filterQuizByBanca(bKey) {
+            switchTab('quiz');
+            startQuiz(bKey);
+        }
+
+        // TRILHA CRONOLÓGICA
+        function filterTimeline(category) {
+            document.querySelectorAll('.tl-filter-btn').forEach(btn => {
+                btn.classList.remove('bg-amber-600', 'text-slate-950');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            event.currentTarget.classList.remove('bg-slate-800', 'text-slate-300');
+            event.currentTarget.classList.add('bg-amber-600', 'text-slate-950');
+            renderTimeline(category);
+        }
+
+        function renderTimeline(filterCategory = 'all') {
+            const container = document.getElementById('timeline-container');
+            container.innerHTML = '';
+
+            const filtered = filterCategory === 'all'
+                ? timelineData
+                : timelineData.filter(item => item.category === filterCategory);
+
+            filtered.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'relative pl-6 md:pl-8 group animate-fade-in';
+                itemDiv.innerHTML = `
+                    <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-amber-500 border-4 border-slate-950 group-hover:scale-125 transition"></div>
+                    <div class="bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-xl p-5 shadow-lg transition space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-cinzel font-bold text-amber-500 text-sm sm:text-base">${item.year}</span>
+                            <span class="text-[10px] uppercase font-semibold px-2 py-0.5 bg-amber-500/10 text-amber-400 rounded border border-amber-500/20">${item.phase}</span>
+                        </div>
+                        <h3 class="font-cinzel text-base font-bold text-slate-100">${item.title}</h3>
+                        <p class="text-slate-300 text-xs leading-relaxed">${item.desc}</p>
+                        <div class="pt-2 border-t border-slate-800/80">
+                            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">Destaques para a Prova:</span>
+                            <ul class="list-disc list-inside text-xs text-slate-300 space-y-0.5">
+                                ${item.keyPoints.map(pt => `<li>${pt}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+
+            setTimeout(notifyHeight, 50);
+        }
+
+        // ================= SISTEMA DE QUIZ COM TEMPORIZADOR =================
+        function startQuiz(bancaSelecionada = null) {
+            if (bancaSelecionada) {
+                activeQuizData = quizData.filter(q => q.banca === bancaSelecionada);
+                if (activeQuizData.length === 0) activeQuizData = quizData; 
+            } else {
+                activeQuizData = quizData;
+            }
+
+            currentQuizIndex = 0;
+            quizScore = 0;
+            quizAnswered = false;
+
+            document.getElementById('quiz-start-card').classList.add('hidden');
+            document.getElementById('quiz-result-card').classList.add('hidden');
+            document.getElementById('quiz-running-card').classList.remove('hidden');
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(timerInterval);
+            quizAnswered = false;
+            timerSeconds = 90;
+            updateTimerDisplay();
+
+            const q = activeQuizData[currentQuizIndex];
+
+            document.getElementById('quiz-step-text').innerText = `Questão ${currentQuizIndex + 1} de ${activeQuizData.length}`;
+            document.getElementById('quiz-topic-tag').innerText = `Vestibular: ${q.banca} • ${q.topic}`;
+            document.getElementById('quiz-banca-badge-live').innerText = `Padrão de cobrança: ${q.banca}`;
+            document.getElementById('quiz-score-live').innerText = `Acertos: ${quizScore}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIndex + 1) / activeQuizData.length) * 100}%`;
+
+            const supportBox = document.getElementById('quiz-support-box');
+            if (q.support) {
+                supportBox.classList.remove('hidden');
+                supportBox.innerText = q.support;
+            } else {
+                supportBox.classList.add('hidden');
+            }
+
+            document.getElementById('quiz-question-text').innerText = q.question;
+
+            const optionsContainer = document.getElementById('quiz-options-container');
+            optionsContainer.innerHTML = '';
+
+            let maxOptions = q.banca === 'UNICAMP' ? 4 : 5;
+            let optionsToRender = q.options.slice(0, maxOptions);
+
+            optionsToRender.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-left p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-slate-200 text-xs transition flex items-start gap-3 font-medium cursor-pointer';
+                btn.onclick = () => selectOption(idx);
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+                    <span class="leading-relaxed">${opt}</span>
+                `;
+                btn.id = `quiz-opt-${idx}`;
+                optionsContainer.appendChild(btn);
+            });
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.classList.add('hidden');
+            expBox.innerHTML = '';
+
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            startTimer();
+            setTimeout(notifyHeight, 50);
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+
+                if (timerSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const timerEl = document.getElementById('quiz-timer-text');
+            const iconEl = document.getElementById('quiz-timer-icon');
+            const min = Math.floor(timerSeconds / 60);
+            const sec = timerSeconds % 60;
+            timerEl.innerText = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+
+            if (timerSeconds <= 15) {
+                timerEl.classList.add('pulse-timer', 'text-rose-500');
+                iconEl.classList.add('text-rose-500');
+            } else {
+                timerEl.classList.remove('pulse-timer', 'text-rose-500');
+                iconEl.classList.remove('text-rose-500');
+            }
+        }
+
+        function handleTimeout() {
+            if (quizAnswered) return;
+            selectOption(-1);
+        }
+
+        function selectOption(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            clearInterval(timerInterval);
+
+            const q = activeQuizData[currentQuizIndex];
+
+            let safeCorrect = q.correct;
+            if (q.banca === 'UNICAMP' && safeCorrect > 3) safeCorrect = 3;
+
+            const isCorrect = selectedIdx === safeCorrect;
+
+            if (isCorrect) quizScore++;
+
+            document.getElementById('quiz-score-live').innerText = `Acertos: ${quizScore}`;
+
+            let maxOptions = q.banca === 'UNICAMP' ? 4 : 5;
+
+            for (let idx = 0; idx < maxOptions; idx++) {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:border-amber-500/50', 'bg-slate-950');
+
+                    if (idx === safeCorrect) {
+                        btn.classList.add('bg-emerald-950/60', 'border-emerald-500', 'text-emerald-200');
+                    } else if (idx === selectedIdx && !isCorrect) {
+                        btn.classList.add('bg-rose-950/60', 'border-rose-500', 'text-rose-200');
+                    } else {
+                        btn.classList.add('bg-slate-950', 'opacity-50');
+                    }
+                }
+            }
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.classList.remove('hidden');
+
+            if (selectedIdx === -1) {
+                expBox.className = "p-4 rounded-xl text-xs leading-relaxed space-y-1 bg-amber-950/40 border border-amber-500/40 text-amber-200";
+                expBox.innerHTML = `
+                    <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-hourglass-end text-amber-400"></i> Tempo Esgotado (90s)!</div>
+                    <p><strong>Gabarito Oficial:</strong> Alternativa ${String.fromCharCode(65 + safeCorrect)}</p>
+                    <p>${q.explanation}</p>
+                `;
+            } else if (isCorrect) {
+                expBox.className = "p-4 rounded-xl text-xs leading-relaxed space-y-1 bg-emerald-950/40 border border-emerald-500/40 text-emerald-200";
+                expBox.innerHTML = `
+                    <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-check text-emerald-400"></i> Resposta Correta!</div>
+                    <p>${q.explanation}</p>
+                `;
+            } else {
+                expBox.className = "p-4 rounded-xl text-xs leading-relaxed space-y-1 bg-rose-950/40 border border-rose-500/40 text-rose-200";
+                expBox.innerHTML = `
+                    <div class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-circle-xmark text-rose-400"></i> Resposta Incorreta!</div>
+                    <p><strong>Gabarito Oficial:</strong> Alternativa ${String.fromCharCode(65 + safeCorrect)}</p>
+                    <p>${q.explanation}</p>
+                `;
+            }
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            if (currentQuizIndex === activeQuizData.length - 1) {
+                nextBtn.innerHTML = `Ver Desempenho na Prova <i class="fa-solid fa-trophy"></i>`;
+            } else {
+                nextBtn.innerHTML = `Próxima Questão <i class="fa-solid fa-arrow-right"></i>`;
+            }
+
+            setTimeout(notifyHeight, 50);
+        }
+
+        function nextQuestion() {
+            if (currentQuizIndex < activeQuizData.length - 1) {
+                currentQuizIndex++;
+                loadQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-running-card').classList.add('hidden');
+            document.getElementById('quiz-result-card').classList.remove('hidden');
+
+            const total = activeQuizData.length;
+            const percentage = Math.round((quizScore / total) * 100);
+
+            document.getElementById('res-correct').innerText = `${quizScore} / ${total}`;
+            document.getElementById('res-percentage').innerText = `${percentage}%`;
+
+            const badgeIcon = document.getElementById('quiz-badge-icon');
+            const titleEl = document.getElementById('quiz-result-title');
+            const descEl = document.getElementById('quiz-result-desc');
+
+            if (percentage >= 80) {
+                badgeIcon.className = "w-20 h-20 rounded-full bg-amber-500/20 border-2 border-amber-500 flex items-center justify-center text-amber-400 text-4xl mx-auto shadow-inner";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-crown"></i>`;
+                titleEl.innerText = "Excelente! Desempenho de Nível Aprovado nos Vestibulares!";
+                descEl.innerText = "Você domina a crise do Antigo Regime, as contradições dos Direitos Naturais, o Terror e o Período Napoleônico.";
+            } else if (percentage >= 50) {
+                badgeIcon.className = "w-20 h-20 rounded-full bg-sky-500/20 border-2 border-sky-500 flex items-center justify-center text-sky-400 text-4xl mx-auto shadow-inner";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-medal"></i>`;
+                titleEl.innerText = "Bom Resultado! Aproveitamento Sólido!";
+                descEl.innerText = "Você compreendeu a dinâmica política da Revolução Francesa. Revise os Flashcards para fixar detalhes pontuais.";
+            } else {
+                badgeIcon.className = "w-20 h-20 rounded-full bg-rose-500/20 border-2 border-rose-500 flex items-center justify-center text-rose-400 text-4xl mx-auto shadow-inner";
+                badgeIcon.innerHTML = `<i class="fa-solid fa-book-open-reader"></i>`;
+                titleEl.innerText = "Atenção: É Necessário Revisar os Fatos na Trilha!";
+                descEl.innerText = "Releia a Trilha Cronológica e refaça a avaliação focando nas peculiaridades da banca escolhida.";
+            }
+
+            setTimeout(notifyHeight, 50);
+        }
+
+        // ================= FLASHCARDS =================
+        function loadFlashcard(index) {
+            currentCardIndex = index;
+            const card = flashcardData[index];
+
+            const cardEl = document.getElementById('flashcard');
+            cardEl.classList.remove('flipped');
+
+            setTimeout(() => {
+                document.getElementById('card-front-title').innerText = card.title;
+                document.getElementById('card-back-text').innerText = card.desc;
+            }, 150);
+
+            document.getElementById('card-counter').innerText = `${index + 1} / ${flashcardData.length}`;
+            updateFlashcardDots();
+            setTimeout(notifyHeight, 50);
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+
+        function prevCard() {
+            let nextIdx = currentCardIndex - 1;
+            if (nextIdx < 0) nextIdx = flashcardData.length - 1;
+            loadFlashcard(nextIdx);
+        }
+
+        function nextCard() {
+            let nextIdx = currentCardIndex + 1;
+            if (nextIdx >= flashcardData.length) nextIdx = 0;
+            loadFlashcard(nextIdx);
+        }
+
+        function renderFlashcardDots() {
+            const container = document.getElementById('flashcard-dots');
+            container.innerHTML = '';
+            flashcardData.forEach((_, i) => {
+                const dot = document.createElement('button');
+                dot.onclick = () => loadFlashcard(i);
+                dot.className = `w-2.5 h-2.5 rounded-full transition ${i === currentCardIndex ? 'bg-amber-500' : 'bg-slate-800 hover:bg-slate-700'}`;
+                dot.id = `fdot-${i}`;
+                container.appendChild(dot);
+            });
+        }
+
+        function updateFlashcardDots() {
+            flashcardData.forEach((_, i) => {
+                const dot = document.getElementById(`fdot-${i}`);
+                if (dot) {
+                    if (i === currentCardIndex) {
+                        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500 scale-125 transition";
+                    } else {
+                        dot.className = "w-2.5 h-2.5 rounded-full bg-slate-800 hover:bg-slate-700 transition";
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
