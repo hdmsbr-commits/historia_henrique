@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor do Professor — Painel Web</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-default: #e2e8f0;
+      --text-primary: #1e293b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand-primary: #4f46e5;
+      --brand-primary-hover: #4338ca;
+      --brand-soft: #eef2ff;
+      --status-ok-bg: #ecfdf5;
+      --status-ok-text: #15803d;
+      --status-late-bg: #fffbeb;
+      --status-late-text: #b45309;
+      --status-pending-bg: #fef2f2;
+      --status-pending-text: #b91c1c;
+      --level-fund-bg: #e8f5e9;
+      --level-fund-text: #1b5e20;
+      --level-medio-bg: #e3f2fd;
+      --level-medio-text: #0d47a1;
+    }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+    .level-fund {
+      background-color: var(--level-fund-bg);
+      color: var(--level-fund-text);
+    }
+    .level-medio {
+      background-color: var(--level-medio-bg);
+      color: var(--level-medio-text);
+    }
+    .badge-ok {
+      background-color: var(--status-ok-bg);
+      color: var(--status-ok-text);
+    }
+    .badge-late {
+      background-color: var(--status-late-bg);
+      color: var(--status-late-text);
+    }
+    .badge-pending {
+      background-color: var(--status-pending-bg);
+      color: var(--status-pending-text);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- TELA DE LOGIN -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md space-y-4 border border-slate-200">
+      <div class="text-center">
+        <h1 class="text-2xl font-bold text-indigo-700">Gestor do Professor</h1>
+        <p class="text-sm text-slate-500 mt-1">Painel Web sincronizado com o aplicativo</p>
+      </div>
+
+      <div id="configWarning" class="hidden bg-amber-50 border border-amber-300 text-amber-800 text-xs p-3 rounded-lg">
+        Lembre-se de colar o seu <strong>firebaseConfig</strong> no código HTML antes de entrar.
+      </div>
+
+      <div>
+        <label for="loginEmail" class="block text-sm font-medium mb-1">E-mail</label>
+        <input id="loginEmail" type="email" autocomplete="email" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="seu@email.com" />
+      </div>
+      <div>
+        <label for="loginPass" class="block text-sm font-medium mb-1">Senha</label>
+        <input id="loginPass" type="password" autocomplete="current-password" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Mínimo 6 caracteres" />
+      </div>
+
+      <p id="loginMsg" class="text-sm hidden" role="alert"></p>
+
+      <button type="button" id="btnLogin" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-lg">Entrar</button>
+      <button type="button" id="btnRegister" class="w-full border border-indigo-600 text-indigo-700 hover:bg-indigo-50 font-semibold py-2.5 rounded-lg">Criar nova conta</button>
+
+      <div class="relative flex items-center py-1">
+        <div class="flex-grow border-t border-slate-200"></div>
+        <span class="flex-shrink mx-3 text-xs text-slate-400">ou</span>
+        <div class="flex-grow border-t border-slate-200"></div>
+      </div>
+
+      <button type="button" id="btnGoogleLogin" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold py-2.5 px-4 rounded-lg inline-flex items-center justify-center gap-2.5 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        Entrar com o Google
+      </button>
+
+      <button type="button" id="btnReset" class="w-full text-sm text-indigo-600 hover:underline py-1">Esqueci minha senha</button>
+    </div>
+  </div>
+
+  <!-- PAINEL PRINCIPAL -->
+  <div id="appView" class="hidden max-w-5xl mx-auto p-4 sm:p-6">
+    <header class="bg-white rounded-2xl shadow-sm p-4 mb-5 flex flex-wrap items-center justify-between gap-3 border border-slate-200">
+      <div>
+        <h1 class="text-xl font-bold text-indigo-700">Gestor do Professor</h1>
+        <p class="text-xs text-slate-500">
+          <span id="userEmailLabel"></span> •
+          <span id="syncStatus" class="text-emerald-600 font-medium">Sincronizado</span>
+        </p>
+      </div>
+      <nav class="flex flex-wrap items-center gap-2" aria-label="Navegação principal">
+        <button type="button" data-action="switch-tab" data-tab="provas" id="tabBtn-provas" class="px-4 py-2 rounded-lg text-sm font-semibold">📅 Provas</button>
+        <button type="button" data-action="switch-tab" data-tab="atividades" id="tabBtn-atividades" class="px-4 py-2 rounded-lg text-sm font-semibold">📝 Atividades</button>
+        <button type="button" data-action="switch-tab" data-tab="turmas" id="tabBtn-turmas" class="px-4 py-2 rounded-lg text-sm font-semibold">👥 Turmas</button>
+        <button type="button" data-action="switch-tab" data-tab="horarios" id="tabBtn-horarios" class="px-4 py-2 rounded-lg text-sm font-semibold">🕒 Horários</button>
+        <button type="button" data-action="open-classroom" id="btnClassroomNav" class="px-3 py-2 rounded-lg text-sm text-slate-700 border border-slate-200 hover:bg-slate-50 font-medium inline-flex items-center gap-1.5" aria-label="Integração Google Sala de Aula">
+          <span id="classroomDot" class="w-2 h-2 rounded-full bg-slate-300 inline-block"></span>
+          🎓 Classroom
+        </button>
+        <button type="button" data-action="open-privacy" class="px-3 py-2 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium" aria-label="Segurança e Privacidade">🔒 LGPD</button>
+        <button type="button" data-action="logout" class="ml-1 px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50 font-medium">Sair</button>
+      </nav>
+    </header>
+
+    <!-- ABA PROVAS -->
+    <section id="tab-provas" class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="provasFilter" class="flex flex-wrap gap-2"></div>
+        <button type="button" data-action="open-exam-modal" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">+ Agendar Prova</button>
+      </div>
+      <div id="provasList" class="grid gap-3 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- ABA ATIVIDADES -->
+    <section id="tab-atividades" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="atividadesFilter" class="flex flex-wrap gap-2"></div>
+        <button type="button" data-action="open-activity-modal" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">+ Inserir nova atividade</button>
+      </div>
+      <div id="atividadesList" class="grid gap-3 sm:grid-cols-2"></div>
+    </section>
+
+    <!-- ABA TURMAS -->
+    <section id="tab-turmas" class="hidden space-y-4">
+      <div class="flex justify-end">
+        <button type="button" data-action="open-turma-modal" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">+ Cadastrar Turma</button>
+      </div>
+      <div id="turmasList" class="grid gap-3 sm:grid-cols-2 md:grid-cols-3"></div>
+    </section>
+
+    <!-- ABA HORÁRIOS -->
+    <section id="tab-horarios" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="horariosDayFilter" class="sr-only">Filtrar por dia da semana</label>
+          <select id="horariosDayFilter" class="bg-white border rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="Todos">Todos os dias</option>
+            <option value="Segunda">Segunda</option>
+            <option value="Terça">Terça</option>
+            <option value="Quarta">Quarta</option>
+            <option value="Quinta">Quinta</option>
+            <option value="Sexta">Sexta</option>
+          </select>
+          <span id="totalAulasSemana" class="bg-indigo-50 text-indigo-700 text-xs font-bold px-3 py-2 rounded-lg">
+            Total na semana: 0 aulas
+          </span>
+          <div class="flex items-center gap-3 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5" style="color: var(--level-fund-text)">
+              <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--level-fund-text)"></span> Fundamental
+            </span>
+            <span class="inline-flex items-center gap-1.5" style="color: var(--level-medio-text)">
+              <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--level-medio-text)"></span> Ensino Médio
+            </span>
+          </div>
+        </div>
+        <button type="button" data-action="open-schedule-modal" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 rounded-lg text-sm">+ Adicionar aula</button>
+      </div>
+      <div id="horariosList" class="bg-white rounded-xl shadow-sm border overflow-x-auto"></div>
+    </section>
+  </div>
+
+  <!-- MODAL GENÉRICO -->
+  <div id="modalBackdrop" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50" role="dialog" aria-modal="true">
+    <div id="modalContent" class="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6"></div>
+  </div>
+
+<script>
+// ============================================================
+// CONFIGURAÇÃO DO FIREBASE
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCPUtrx_SpmzITBKyIl78sDvVdpKQ5rayI",
+  authDomain: "gestorprofessor-b9fd8.firebaseapp.com",
+  projectId: "gestorprofessor-b9fd8",
+  storageBucket: "gestorprofessor-b9fd8.firebasestorage.app",
+  messagingSenderId: "1061251102442",
+  appId: "1:1061251102442:web:0ae3a07fb92d0d866b4993"
+};
+
+// ============================================================
+// CONFIGURAÇÃO DO GOOGLE CLASSROOM (OAuth 2.0 — App Interno)
+// Cole aqui o Client ID público (.apps.googleusercontent.com)
+// ou configure diretamente no botão "🎓 Classroom" do painel.
+// NUNCA coloque Client Secret aqui.
+// ============================================================
+const DEFAULT_CLASSROOM_CLIENT_ID = "";
+const DEFAULT_TI_EMAIL = "";
+const CLASSROOM_SCOPES = [
+  "https://www.googleapis.com/auth/classroom.courses.readonly",
+  "https://www.googleapis.com/auth/classroom.coursework.students"
+].join(" ");
+// ============================================================
+
+const MATERIAS = [
+  "Língua Portuguesa", "Matemática", "História", "Geografia", "Ciências",
+  "Biologia", "Física", "Química", "Inglês", "Artes", "Educação Física",
+  "Sociologia", "Filosofia", "Pensamento Computacional",
+  "Direito Digital / Mundo Digital", "Projeto de Vida", "Eletiva", "Outra"
+];
+const TRIMESTRES = ["1º Trimestre", "2º Trimestre", "3º Trimestre"];
+const TIPOS_PROVA = ["Prova Trimestral", "Avaliação Mensal", "Trabalho / Seminário", "Recuperação"];
+const DIAS_SEMANA = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta"];
+
+if (firebaseConfig.apiKey === "COLE_SUA_API_KEY_AQUI") {
+  document.getElementById("configWarning").classList.remove("hidden");
+}
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let state = { provas: [], turmas: [], atividades: [], horarios: [] };
+let currentTab = "provas";
+let filtroProvas = "Todos";
+let filtroAtividades = "Todos";
+let unsubSnapshot = null;
+
+// Estado em memória do Google Classroom (token nunca salvo em localStorage ou Firestore)
+let classroomToken = null;
+let classroomTokenExp = 0;
+let classroomCourses = [];
+let classroomTokenClient = null;
+let classroomStatusMsg = "";
+
+function getClassroomClientId() {
+  return (localStorage.getItem("gp_classroom_client_id") || DEFAULT_CLASSROOM_CLIENT_ID || "").trim();
+}
+function getTiEmail() {
+  return (localStorage.getItem("gp_ti_email") || DEFAULT_TI_EMAIL || "").trim();
+}
+function isClassroomConnected() {
+  return Boolean(classroomToken && Date.now() < classroomTokenExp);
+}
+function updateClassroomIndicator() {
+  const dot = document.getElementById("classroomDot");
+  const btn = document.getElementById("btnClassroomNav");
+  if (!dot || !btn) return;
+  if (isClassroomConnected()) {
+    dot.className = "w-2 h-2 rounded-full bg-emerald-500 inline-block";
+    btn.className = "px-3 py-2 rounded-lg text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 font-semibold inline-flex items-center gap-1.5";
+  } else {
+    dot.className = "w-2 h-2 rounded-full bg-slate-300 inline-block";
+    btn.className = "px-3 py-2 rounded-lg text-sm text-slate-700 border border-slate-200 hover:bg-slate-50 font-medium inline-flex items-center gap-1.5";
+  }
+}
+
+// ID seguro de 53 bits via Web Crypto (não previsível e compatível com Long no Android)
+function generateSafeId() {
+  if (window.crypto && crypto.getRandomValues) {
+    const arr = new Uint32Array(2);
+    crypto.getRandomValues(arr);
+    const id = (arr[0] & 0x1fffff) * 0x100000000 + arr[1];
+    return id > 0 ? id : 1;
+  }
+  return Date.now();
+}
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = (s, max) => String(s ?? "").trim().slice(0, max);
+const pad = n => String(n).padStart(2, "0");
+const fmtDate = ms => { const d = new Date(ms); return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`; };
+const fmtDateTime = ms => { const d = new Date(ms); return `${fmtDate(ms)} às ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const toDateTimeLocal = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const toDateInput = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const fromDateInput = str => { const [y,m,d] = str.split("-").map(Number); return new Date(y, m-1, d, 12, 0, 0).getTime(); };
+
+function getLevelClass(turma) {
+  const t = String(turma || "").toLowerCase().trim();
+  if (t.includes("em") || t.includes("médio") || t.includes("medio") || t.includes("série") || t.includes("serie")) {
+    return "level-medio";
+  }
+  if (t.includes("6") || t.includes("7") || t.includes("8") || t.includes("9") || t.includes("fund") || t.includes("ef")) {
+    return "level-fund";
+  }
+  if (t.startsWith("1") || t.startsWith("2") || t.startsWith("3")) {
+    return "level-medio";
+  }
+  return "";
+}
+
+function showLoginMsg(text, isError = true) {
+  const el = document.getElementById("loginMsg");
+  el.textContent = text;
+  el.className = `text-sm ${isError ? "text-red-600" : "text-emerald-600"}`;
+}
+
+function doLogin() {
+  const e = document.getElementById("loginEmail").value.trim();
+  const p = document.getElementById("loginPass").value;
+  auth.signInWithEmailAndPassword(e, p).catch(err => showLoginMsg(err.message));
+}
+
+function doRegister() {
+  const e = document.getElementById("loginEmail").value.trim();
+  const p = document.getElementById("loginPass").value;
+  auth.createUserWithEmailAndPassword(e, p).catch(err => showLoginMsg(err.message));
+}
+
+function doGoogleLogin() {
+  if (window.location.protocol === "file:") {
+    return showLoginMsg("O login com Google exige hospedar o arquivo (GitHub Pages, Netlify ou http://localhost).");
+  }
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  auth.signInWithPopup(provider).catch(err => {
+    if (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request") return;
+    if (err.code === "auth/unauthorized-domain") {
+      return showLoginMsg("Domínio não autorizado no Firebase. Adicione este endereço em Authentication > Configurações > Domínios autorizados.");
+    }
+    showLoginMsg(err.message);
+  });
+}
+
+function doReset() {
+  const e = document.getElementById("loginEmail").value.trim();
+  if (!e) return showLoginMsg("Digite seu e-mail acima primeiro.");
+  auth.sendPasswordResetEmail(e)
+    .then(() => showLoginMsg("E-mail de recuperação enviado! Verifique sua caixa de entrada ou spam.", false))
+    .catch(err => showLoginMsg(err.message));
+}
+
+function doLogout() {
+  if (unsubSnapshot) unsubSnapshot();
+  disconnectClassroom(false);
+  auth.signOut();
+}
+
+auth.onAuthStateChanged(user => {
+  if (user) {
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("appView").classList.remove("hidden");
+    document.getElementById("userEmailLabel").textContent = user.email;
+    updateClassroomIndicator();
+    startListening(user.uid);
+    switchTab("provas");
+  } else {
+    document.getElementById("appView").classList.add("hidden");
+    document.getElementById("loginView").classList.remove("hidden");
+  }
+});
+
+function startListening(uid) {
+  if (unsubSnapshot) unsubSnapshot();
+  unsubSnapshot = db.collection("users").doc(uid).collection("backup").doc("dados")
+    .onSnapshot(snap => {
+      if (snap.exists) {
+        const d = snap.data();
+        try {
+          state.provas = JSON.parse(d.provas || "[]").sort((a,b) => a.dateTimeMillis - b.dateTimeMillis);
+          state.turmas = JSON.parse(d.turmas || "[]").sort((a,b) => a.nome.localeCompare(b.nome));
+          state.atividades = JSON.parse(d.atividades || "[]").sort((a,b) => b.dataMillis - a.dataMillis);
+          state.horarios = JSON.parse(d.horarios || "[]");
+        } catch (e) { console.error("Erro ao ler dados sincronizados."); }
+      }
+      renderAll();
+    });
+}
+
+function pushCloud() {
+  const user = auth.currentUser;
+  if (!user) return;
+  const st = document.getElementById("syncStatus");
+  st.textContent = "Salvando...";
+  db.collection("users").doc(user.uid).collection("backup").doc("dados").set({
+    provas: JSON.stringify(state.provas),
+    turmas: JSON.stringify(state.turmas),
+    atividades: JSON.stringify(state.atividades),
+    horarios: JSON.stringify(state.horarios),
+    updatedAt: Date.now()
+  }).then(() => { st.textContent = "Sincronizado"; })
+    .catch(err => { st.textContent = "Erro ao salvar"; alert(err.message); });
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ["provas", "atividades", "turmas", "horarios"].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+    const btn = document.getElementById(`tabBtn-${t}`);
+    btn.className = t === tab
+      ? "px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white"
+      : "px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100";
+  });
+  renderAll();
+}
+
+function renderAll() {
+  renderFilters("provasFilter", filtroProvas, "filter-provas");
+  renderFilters("atividadesFilter", filtroAtividades, "filter-atividades");
+  renderProvas();
+  renderAtividades();
+  renderTurmas();
+  renderHorarios();
+}
+
+function renderFilters(containerId, active, actionName) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = ["Todos", ...TRIMESTRES].map(t => `
+    <button type="button" data-action="${actionName}" data-value="${esc(t)}"
+      class="px-3 py-1.5 rounded-full text-xs font-semibold ${active === t ? 'bg-indigo-600 text-white' : 'bg-white border text-slate-600 hover:bg-slate-50'}">
+      ${esc(t.replace(' Trimestre','T'))}
+    </button>
+  `).join("");
+}
+
+function formatReminder(min) {
+  if (min < 1440) return `${Math.round(min/60)}h antes`;
+  const d = Math.round(min/1440);
+  return d === 1 ? "1 dia antes" : `${d} dias antes`;
+}
+
+function renderProvas() {
+  const list = filtroProvas === "Todos" ? state.provas : state.provas.filter(p => (p.trimestre || "1º Trimestre") === filtroProvas);
+  const el = document.getElementById("provasList");
+  if (!list.length) {
+    el.innerHTML = `<div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-xl">Nenhuma prova agendada.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(p => `
+    <div class="bg-white rounded-xl shadow-sm p-4 border hover:border-indigo-300 transition flex flex-col justify-between">
+      <div class="cursor-pointer" data-action="open-exam-modal" data-id="${p.id}">
+        <div class="flex justify-between items-start gap-2">
+          <h3 class="font-bold text-slate-800">${esc(p.disciplina)} • ${esc(p.turma)}</h3>
+          <button type="button" data-action="delete-exam" data-id="${p.id}" aria-label="Excluir prova" class="text-slate-400 hover:text-red-600 px-1">✕</button>
+        </div>
+        <p class="text-sm text-slate-600 mt-1">${esc(p.trimestre || "1º Trimestre")} • ${esc(p.tipo)}</p>
+        <p class="text-sm font-medium text-indigo-700 mt-0.5">${fmtDateTime(p.dateTimeMillis)}</p>
+        ${p.observacoes ? `<p class="text-xs text-slate-500 mt-2">${esc(p.observacoes)}</p>` : ""}
+        ${(p.reminders && p.reminders.length) ? `<p class="text-xs text-indigo-500 mt-2">Avisos: ${p.reminders.map(formatReminder).join(", ")}</p>` : ""}
+      </div>
+      <button type="button" data-action="open-exam-modal" data-id="${p.id}" class="mt-3 text-xs text-indigo-600 font-semibold text-left hover:underline">Editar prova</button>
+    </div>
+  `).join("");
+}
+
+function renderAtividades() {
+  const list = filtroAtividades === "Todos" ? state.atividades : state.atividades.filter(a => (a.trimestre || "1º Trimestre") === filtroAtividades);
+  const el = document.getElementById("atividadesList");
+  if (!list.length) {
+    el.innerHTML = `<div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-xl">Nenhuma atividade registrada.</div>`;
+    return;
+  }
+  el.innerHTML = list.map(a => {
+    const entries = Object.values(a.entregas || {});
+    const ok = entries.filter(s => s === "ENTREGOU" || s === "ATRASADO").length;
+    const notasCount = Object.values(a.notas || {}).filter(v => String(v || "").trim() !== "").length;
+    const classroomBadge = a.classroomLink
+      ? `<a href="${esc(a.classroomLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 mt-1.5">🎓 Classroom (${a.classroomState === "PUBLISHED" ? "Publicada" : "Rascunho"}) ↗</a>`
+      : "";
+    return `
+    <div class="bg-white rounded-xl shadow-sm p-4 border hover:border-indigo-300 transition">
+      <div class="flex justify-between items-start gap-2 cursor-pointer" data-action="open-checklist" data-id="${a.id}">
+        <div>
+          <h3 class="font-bold text-slate-800">${esc(a.titulo)} (${esc(a.turma)})</h3>
+          <p class="text-xs text-slate-500 mt-0.5">${esc(a.disciplina)} • ${esc(a.trimestre || "1º Trimestre")} • ${fmtDate(a.dataMillis)}</p>
+          <p class="text-xs font-semibold text-indigo-600 mt-2">Entregas: ${ok} de ${entries.length} • Notas: ${notasCount}</p>
+        </div>
+        <button type="button" data-action="delete-activity" data-id="${a.id}" aria-label="Excluir atividade" class="text-slate-400 hover:text-red-600 px-1">✕</button>
+      </div>
+      ${classroomBadge}
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button type="button" data-action="open-checklist" data-id="${a.id}" class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold py-2 rounded-lg">Entregas e Notas</button>
+        <button type="button" data-action="export-csv" data-id="${a.id}" class="px-3 border hover:bg-slate-50 text-slate-700 text-xs font-semibold py-2 rounded-lg">CSV</button>
+        <button type="button" data-action="print-pdf" data-id="${a.id}" class="px-3 border hover:bg-slate-50 text-slate-700 text-xs font-semibold py-2 rounded-lg">PDF</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderTurmas() {
+  const el = document.getElementById("turmasList");
+  if (!state.turmas.length) {
+    el.innerHTML = `<div class="col-span-full text-center text-slate-400 py-12 bg-white rounded-xl">Nenhuma turma cadastrada.</div>`;
+    return;
+  }
+  el.innerHTML = state.turmas.map(t => `
+    <div class="bg-white rounded-xl shadow-sm p-4 border hover:border-indigo-300 transition cursor-pointer" data-action="open-turma-modal" data-id="${t.id}">
+      <div class="flex justify-between items-start gap-2">
+        <div>
+          <h3 class="font-bold text-slate-800">${esc(t.nome)}</h3>
+          <p class="text-xs text-slate-500 mt-1">${(t.alunos || []).length} alunos (clique para editar)</p>
+          ${t.ondeParei ? `<p class="text-xs text-indigo-600 mt-2">Onde parei: ${esc(t.ondeParei)}</p>` : ""}
+        </div>
+        <button type="button" data-action="delete-turma" data-id="${t.id}" aria-label="Excluir turma" class="text-slate-400 hover:text-red-600 px-1">✕</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderHorarios() {
+  const el = document.getElementById("horariosList");
+  const totalEl = document.getElementById("totalAulasSemana");
+  const filterEl = document.getElementById("horariosDayFilter");
+  if (!el) return;
+
+  const todos = state.horarios || [];
+  const diaSelecionado = filterEl ? filterEl.value : "Todos";
+
+  if (totalEl) {
+    totalEl.textContent = `Total na semana: ${todos.length} ${todos.length === 1 ? "aula" : "aulas"}`;
+  }
+
+  const ordem = Object.fromEntries(DIAS_SEMANA.map((d, i) => [d, i]));
+  const filtrados = (diaSelecionado === "Todos" ? todos : todos.filter(s => s.dia === diaSelecionado))
+    .sort((a, b) => (ordem[a.dia] ?? 99) - (ordem[b.dia] ?? 99) || String(a.horario || "").localeCompare(String(b.horario || "")));
+
+  if (!filtrados.length) {
+    el.innerHTML = `<div class="text-center text-slate-400 py-10 text-sm">Nenhuma aula cadastrada${diaSelecionado !== "Todos" ? ` para ${esc(diaSelecionado)}` : ""}.</div>`;
+    return;
+  }
+
+  el.innerHTML = `
+    <table class="w-full text-sm text-left border-collapse">
+      <thead class="bg-slate-50 text-slate-600 border-b">
+        <tr>
+          ${diaSelecionado === "Todos" ? '<th class="px-4 py-3 font-semibold">Dia</th>' : ''}
+          <th class="px-4 py-3 font-semibold">Horário</th>
+          <th class="px-4 py-3 font-semibold">Disciplina</th>
+          <th class="px-4 py-3 font-semibold">Turma</th>
+          <th class="px-4 py-3 text-right font-semibold">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        ${filtrados.map(s => {
+          const levelCls = getLevelClass(s.turma);
+          return `
+          <tr class="cursor-pointer hover:opacity-90 ${levelCls}" data-action="open-schedule-modal" data-id="${s.id}">
+            ${diaSelecionado === "Todos" ? `<td class="px-4 py-3 font-semibold">${esc(s.dia)}</td>` : ''}
+            <td class="px-4 py-3 font-bold">${esc(s.horario)}</td>
+            <td class="px-4 py-3">${esc(s.disciplina)}</td>
+            <td class="px-4 py-3 font-semibold">${esc(s.turma)}</td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" data-action="delete-schedule" data-id="${s.id}" aria-label="Excluir aula" class="hover:text-red-600 px-2 font-bold">✕</button>
+            </td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+function openModal(html) {
+  document.getElementById("modalContent").innerHTML = html;
+  document.getElementById("modalBackdrop").classList.remove("hidden");
+}
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.add("hidden");
+}
+
+// ============================================================
+// INTEGRAÇÃO GOOGLE CLASSROOM (OAuth 2.0 via Google Identity Services)
+// ============================================================
+function openClassroomModal() {
+  const clientId = getClassroomClientId();
+  const tiEmail = getTiEmail();
+  const connected = isClassroomConnected();
+  const isFileProtocol = window.location.protocol === "file:";
+
+  openModal(`
+    <div class="flex justify-between items-start mb-3">
+      <div>
+        <h2 class="text-lg font-bold">Integração Google Sala de Aula</h2>
+        <p class="text-xs text-slate-500">OAuth 2.0 (App Interno) • Token mantido apenas em memória</p>
+      </div>
+      <button type="button" data-action="close-modal" aria-label="Fechar" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+
+    ${isFileProtocol ? `
+      <div class="bg-amber-50 border border-amber-300 text-amber-900 text-xs p-3 rounded-lg mb-3">
+        <strong>Atenção:</strong> O login OAuth do Google não funciona abrindo o arquivo direto do computador (<code>file://</code>). Hospede no GitHub Pages, Netlify ou abra em <code>http://localhost</code>.
+      </div>
+    ` : ""}
+
+    <div class="p-3 rounded-lg border mb-4 ${connected ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700'} text-sm">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-semibold">${connected ? `Conectado (${classroomCourses.length} turmas ativas)` : "Desconectado"}</span>
+        ${connected ? `<button type="button" data-action="classroom-refresh" class="text-xs text-emerald-700 underline font-semibold">Atualizar turmas</button>` : ""}
+      </div>
+      ${classroomStatusMsg ? `<p class="text-xs mt-1">${esc(classroomStatusMsg)}</p>` : ""}
+    </div>
+
+    <div class="space-y-3 text-sm">
+      <div>
+        <label for="gcClientId" class="block font-medium mb-1">Client ID OAuth 2.0 (Web)</label>
+        <input id="gcClientId" maxlength="200" class="w-full border rounded-lg p-2 text-xs font-mono" value="${esc(clientId)}" placeholder="1234567890-abc.apps.googleusercontent.com" />
+        <p class="text-[11px] text-slate-500 mt-1">Apenas o Client ID público. Nunca cole Client Secret aqui.</p>
+      </div>
+
+      <div>
+        <label for="gcTiEmail" class="block font-medium mb-1">E-mail do TI da escola (opcional)</label>
+        <input id="gcTiEmail" type="email" maxlength="120" class="w-full border rounded-lg p-2 text-sm" value="${esc(tiEmail)}" placeholder="ti@suaescola.edu.br" />
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button type="button" data-action="classroom-connect" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg text-sm">
+          ${connected ? "Reconectar conta Google" : "Conectar Google Sala de Aula"}
+        </button>
+        ${connected ? `
+          <button type="button" data-action="classroom-disconnect" class="px-3 py-2 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-sm font-semibold">
+            Desconectar
+          </button>
+        ` : ""}
+      </div>
+
+      <div class="pt-3 border-t">
+        <p class="text-xs text-slate-500 mb-2">Primeiro uso na escola? Envie o Client ID para o TI marcar o app como <strong>Confiável (Trusted)</strong> no Admin Console:</p>
+        <button type="button" data-action="classroom-email-ti" class="w-full border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2 px-3 rounded-lg text-xs">
+          📧 Solicitar liberação ao TI (e-mail pré-preenchido)
+        </button>
+      </div>
+    </div>
+
+    ${connected && classroomCourses.length ? `
+      <div class="mt-4 pt-3 border-t">
+        <p class="text-xs font-semibold text-slate-600 mb-1.5">Turmas encontradas no Classroom:</p>
+        <ul class="text-xs text-slate-600 space-y-1 max-h-32 overflow-y-auto bg-slate-50 p-2 rounded-lg border">
+          ${classroomCourses.map(c => `<li>• <strong>${esc(c.name)}</strong>${c.section ? ` — ${esc(c.section)}` : ""}</li>`).join("")}
+        </ul>
+      </div>
+    ` : ""}
+
+    <div class="flex justify-end mt-5">
+      <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg border text-sm">Fechar</button>
+    </div>
+  `);
+}
+
+function saveClassroomConfigFromModal() {
+  const cidInput = document.getElementById("gcClientId");
+  const tiInput = document.getElementById("gcTiEmail");
+  if (cidInput) {
+    const cid = cap(cidInput.value, 200);
+    if (cid) localStorage.setItem("gp_classroom_client_id", cid);
+    else localStorage.removeItem("gp_classroom_client_id");
+  }
+  if (tiInput) {
+    const ti = cap(tiInput.value, 120);
+    if (ti) localStorage.setItem("gp_ti_email", ti);
+    else localStorage.removeItem("gp_ti_email");
+  }
+}
+
+function connectClassroom() {
+  saveClassroomConfigFromModal();
+  const clientId = getClassroomClientId();
+  if (!clientId || !clientId.endsWith(".apps.googleusercontent.com")) {
+    classroomStatusMsg = "Informe um Client ID válido (.apps.googleusercontent.com) antes de conectar.";
+    openClassroomModal();
+    return;
+  }
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    classroomStatusMsg = "Biblioteca Google Identity Services ainda está carregando. Tente novamente em 2 segundos.";
+    openClassroomModal();
+    return;
+  }
+
+  classroomTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: CLASSROOM_SCOPES,
+    callback: async resp => {
+      if (resp.error) {
+        classroomStatusMsg = `Falha na autorização: ${resp.error}`;
+        updateClassroomIndicator();
+        openClassroomModal();
+        return;
+      }
+      classroomToken = resp.access_token;
+      const expiresIn = Number(resp.expires_in || 3600);
+      classroomTokenExp = Date.now() + (expiresIn - 60) * 1000;
+      classroomStatusMsg = "Autorizado! Carregando turmas...";
+      updateClassroomIndicator();
+      await fetchClassroomCourses();
+      openClassroomModal();
+    }
+  });
+
+  classroomTokenClient.requestAccessToken({ prompt: isClassroomConnected() ? "" : "consent" });
+}
+
+async function fetchClassroomCourses() {
+  if (!isClassroomConnected()) return;
+  try {
+    const res = await fetch("https://classroom.googleapis.com/v1/courses?teacherId=me&courseStates=ACTIVE&pageSize=50", {
+      headers: { Authorization: `Bearer ${classroomToken}` }
+    });
+    if (!res.ok) {
+      if (res.status === 401) disconnectClassroom(false);
+      classroomStatusMsg = `Erro ao buscar turmas (HTTP ${res.status}). Verifique se a Classroom API está ativa e liberada pelo TI.`;
+      return;
+    }
+    const data = await res.json();
+    classroomCourses = (data.courses || []).map(c => ({
+      id: c.id,
+      name: c.name || "Sem nome",
+      section: c.section || ""
+    }));
+    classroomStatusMsg = `${classroomCourses.length} turmas carregadas com sucesso.`;
+  } catch (err) {
+    classroomStatusMsg = "Erro de rede ao consultar o Google Classroom.";
+  }
+}
+
+function disconnectClassroom(reopenModal = true) {
+  const tokenToRevoke = classroomToken;
+  classroomToken = null;
+  classroomTokenExp = 0;
+  classroomCourses = [];
+  classroomStatusMsg = "Sessão do Classroom encerrada.";
+  updateClassroomIndicator();
+  if (tokenToRevoke && window.google?.accounts?.oauth2?.revoke) {
+    google.accounts.oauth2.revoke(tokenToRevoke, () => {});
+  }
+  if (reopenModal) openClassroomModal();
+}
+
+function openTiEmail() {
+  saveClassroomConfigFromModal();
+  const clientId = getClassroomClientId() || "[COLE_SEU_CLIENT_ID_AQUI]";
+  const tiEmail = getTiEmail();
+  const assunto = "Solicitação de liberação — Gestor do Professor (Google Classroom)";
+  const corpo = [
+    "Olá!",
+    "",
+    "Estou utilizando o Gestor do Professor para organizar atividades e gostaria de integrar com o Google Sala de Aula apenas para listar minhas turmas e criar atividades.",
+    "",
+    "O aplicativo foi configurado como Interno no Google Cloud com os escopos mínimos do Classroom. Poderia marcar o Client ID abaixo como Confiável (Trusted) no Google Admin Console?",
+    "",
+    `Client ID: ${clientId}`,
+    "",
+    "Caminho no Admin Console: Segurança > Controle de acesso e dados > Controles de API > Gerenciar acesso de apps de terceiros.",
+    "",
+    "Obrigado!"
+  ].join("\n");
+
+  const url = `mailto:${encodeURIComponent(tiEmail)}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(corpo)}`;
+  window.location.href = url;
+}
+
+async function createClassroomCourseWork({ courseId, title, description, dueDateStr, maxPoints, publishNow }) {
+  if (!isClassroomConnected()) {
+    throw new Error("Sessão do Google Classroom expirada. Reconecte no botão '🎓 Classroom'.");
+  }
+  const payload = {
+    title: cap(title, 100),
+    description: cap(description, 1000),
+    workType: "ASSIGNMENT",
+    state: publishNow ? "PUBLISHED" : "DRAFT"
+  };
+
+  if (dueDateStr && /^\d{4}-\d{2}-\d{2}$/.test(dueDateStr)) {
+    const [year, month, day] = dueDateStr.split("-").map(Number);
+    payload.dueDate = { year, month, day };
+    payload.dueTime = { hours: 23, minutes: 59 };
+  }
+
+  if (maxPoints !== "" && maxPoints !== null && maxPoints !== undefined && !isNaN(Number(maxPoints))) {
+    const pts = Number(maxPoints);
+    if (pts >= 0 && pts <= 1000) payload.maxPoints = pts;
+  }
+
+  const res = await fetch(`https://classroom.googleapis.com/v1/courses/${encodeURIComponent(courseId)}/courseWork`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${classroomToken}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(payload)
+  });
+
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errJson = await res.json();
+      if (errJson?.error?.message) detail = errJson.error.message;
+    } catch (_) {}
+    throw new Error(`Não foi possível criar no Classroom: ${detail}`);
+  }
+
+  const created = await res.json();
+  return {
+    id: created.id,
+    state: created.state || payload.state,
+    alternateLink: created.alternateLink || ""
+  };
+}
+
+// --- PRIVACIDADE / LGPD MODAL ---
+function openPrivacyModal() {
+  openModal(`
+    <div class="flex justify-between items-start mb-3">
+      <h2 class="text-lg font-bold">Segurança e Privacidade (LGPD)</h2>
+      <button type="button" data-action="close-modal" aria-label="Fechar" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <div class="space-y-3 text-sm text-slate-600">
+      <p>Seus dados de provas, turmas, entregas, notas e horários ficam isolados na sua conta autenticada do Firebase. O token do Google Classroom permanece apenas na memória do navegador durante a sessão.</p>
+      <p class="text-xs text-slate-500">Por conter nomes e notas de estudantes, recomenda-se limpar os dados ao encerrar o ano letivo.</p>
+      <div class="pt-2 border-t">
+        <button type="button" data-action="clear-all-data" class="w-full px-4 py-2.5 rounded-lg border border-red-300 text-red-700 hover:bg-red-50 font-semibold text-sm">
+          Apagar todos os dados (virada de ano)
+        </button>
+      </div>
+    </div>
+    <div class="flex justify-end mt-5">
+      <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm">Fechar</button>
+    </div>
+  `);
+}
+
+function clearAllData() {
+  if (!confirm("Tem certeza que deseja apagar TODAS as provas, turmas, atividades, notas e horários?")) return;
+  if (!confirm("Confirmação final: essa ação apaga os dados da nuvem e não pode ser desfeita.")) return;
+  state = { provas: [], turmas: [], atividades: [], horarios: [] };
+  pushCloud();
+  renderAll();
+  closeModal();
+}
+
+// --- PROVAS MODAL ---
+function openExamModal(id = null) {
+  const ex = id ? state.provas.find(p => String(p.id) === String(id)) : null;
+  const isCustom = ex && !MATERIAS.includes(ex.disciplina);
+  const discVal = isCustom ? "Outra" : (ex ? ex.disciplina : MATERIAS[0]);
+  const rem = ex ? (ex.reminders || []) : [120, 1440, 10080];
+  const extra = rem.find(r => ![120,1440,2880,10080].includes(r) && r >= 1440);
+  const defaultMs = ex ? ex.dateTimeMillis : (Date.now() + 86400000);
+
+  openModal(`
+    <h2 class="text-lg font-bold mb-4">${ex ? "Editar Prova" : "Agendar Prova"}</h2>
+    <div class="space-y-3 text-sm">
+      <div>
+        <label for="fDisc" class="block font-medium mb-1">Matéria</label>
+        <select id="fDisc" class="w-full border rounded-lg p-2">
+          ${MATERIAS.map(m => `<option value="${esc(m)}" ${m === discVal ? "selected" : ""}>${esc(m)}</option>`).join("")}
+        </select>
+      </div>
+      <div id="fDiscCustomWrap" class="${discVal === 'Outra' ? '' : 'hidden'}">
+        <label for="fDiscCustom" class="block font-medium mb-1">Qual matéria?</label>
+        <input id="fDiscCustom" maxlength="80" class="w-full border rounded-lg p-2" value="${esc(isCustom ? ex.disciplina : '')}" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="fTrim" class="block font-medium mb-1">Trimestre</label>
+          <select id="fTrim" class="w-full border rounded-lg p-2">
+            ${TRIMESTRES.map(t => `<option ${t === (ex?.trimestre || TRIMESTRES[0]) ? "selected" : ""}>${esc(t)}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label for="fTurma" class="block font-medium mb-1">Turma</label>
+          <input id="fTurma" maxlength="60" list="turmasDatalist" class="w-full border rounded-lg p-2" value="${esc(ex?.turma || state.turmas[0]?.nome || '')}" placeholder="Ex: 8º A" />
+          <datalist id="turmasDatalist">${state.turmas.map(t => `<option value="${esc(t.nome)}">`).join("")}</datalist>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="fTipo" class="block font-medium mb-1">Tipo</label>
+          <select id="fTipo" class="w-full border rounded-lg p-2">
+            ${TIPOS_PROVA.map(t => `<option ${t === (ex?.tipo || TIPOS_PROVA[0]) ? "selected" : ""}>${esc(t)}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label for="fData" class="block font-medium mb-1">Data e Hora</label>
+          <input id="fData" type="datetime-local" class="w-full border rounded-lg p-2" value="${toDateTimeLocal(defaultMs)}" />
+        </div>
+      </div>
+      <div>
+        <label for="fObs" class="block font-medium mb-1">Conteúdo / Observações</label>
+        <textarea id="fObs" maxlength="500" rows="2" class="w-full border rounded-lg p-2">${esc(ex?.observacoes || '')}</textarea>
+      </div>
+      <div>
+        <span class="block font-medium mb-1">Avisos no celular</span>
+        <div class="flex flex-wrap gap-3">
+          <label class="flex items-center gap-1"><input type="checkbox" id="r2h" ${rem.includes(120) ? "checked" : ""}> 2h antes</label>
+          <label class="flex items-center gap-1"><input type="checkbox" id="r1d" ${rem.includes(1440) ? "checked" : ""}> 1 dia</label>
+          <label class="flex items-center gap-1"><input type="checkbox" id="r2d" ${rem.includes(2880) ? "checked" : ""}> 2 dias</label>
+          <label class="flex items-center gap-1"><input type="checkbox" id="r7d" ${rem.includes(10080) ? "checked" : ""}> 7 dias</label>
+        </div>
+        <input id="rCustom" type="number" min="1" max="365" placeholder="Outro aviso (em dias antes)" value="${extra ? Math.round(extra/1440) : ''}" class="mt-2 w-full border rounded-lg p-2" />
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-5">
+      <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg border text-sm">Cancelar</button>
+      <button type="button" data-action="save-exam" data-id="${ex ? ex.id : ''}" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm">Salvar</button>
+    </div>
+  `);
+}
+
+function saveExam(id) {
+  const discSel = document.getElementById("fDisc").value;
+  const disciplina = discSel === "Outra" ? (cap(document.getElementById("fDiscCustom").value, 80) || "Outra") : discSel;
+  const reminders = [];
+  if (document.getElementById("r2h").checked) reminders.push(120);
+  if (document.getElementById("r1d").checked) reminders.push(1440);
+  if (document.getElementById("r2d").checked) reminders.push(2880);
+  if (document.getElementById("r7d").checked) reminders.push(10080);
+  const customD = parseInt(document.getElementById("rCustom").value, 10);
+  if (customD > 0) reminders.push(customD * 1440);
+
+  const numericId = id ? Number(id) : generateSafeId();
+  const item = {
+    id: numericId,
+    turma: cap(document.getElementById("fTurma").value, 60) || "Sem turma",
+    disciplina,
+    tipo: document.getElementById("fTipo").value,
+    observacoes: cap(document.getElementById("fObs").value, 500),
+    dateTimeMillis: new Date(document.getElementById("fData").value).getTime() || Date.now(),
+    reminders: [...new Set(reminders)].sort((a,b) => a - b),
+    trimestre: document.getElementById("fTrim").value
+  };
+  state.provas = [...state.provas.filter(p => String(p.id) !== String(item.id)), item].sort((a,b) => a.dateTimeMillis - b.dateTimeMillis);
+  pushCloud();
+  renderProvas();
+  closeModal();
+}
+
+function deleteExam(id) {
+  if (!confirm("Excluir esta prova?")) return;
+  state.provas = state.provas.filter(p => String(p.id) !== String(id));
+  pushCloud();
+  renderProvas();
+}
+
+// --- TURMAS MODAL ---
+function openTurmaModal(id = null) {
+  const t = id ? state.turmas.find(x => String(x.id) === String(id)) : null;
+  openModal(`
+    <h2 class="text-lg font-bold mb-4">${t ? "Editar Turma" : "Nova Turma"}</h2>
+    <div class="space-y-3 text-sm">
+      <div>
+        <label for="tNome" class="block font-medium mb-1">Nome da Turma</label>
+        <input id="tNome" maxlength="60" class="w-full border rounded-lg p-2" value="${esc(t?.nome || '')}" placeholder="Ex: 8º A, 2º EM" />
+      </div>
+      <div>
+        <label for="tPdfInput" class="block font-medium mb-1">Importar chamada em PDF</label>
+        <input id="tPdfInput" type="file" accept="application/pdf" class="block w-full text-xs border rounded-lg p-2" />
+      </div>
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label for="tAlunos" class="font-medium">Alunos (um nome por linha)</label>
+          <button type="button" data-action="clean-students" class="text-xs text-indigo-600 hover:underline">Limpar números da lista</button>
+        </div>
+        <textarea id="tAlunos" rows="10" class="w-full border rounded-lg p-2 font-mono text-xs" placeholder="Cole a lista de chamada aqui ou importe um PDF...">${esc((t?.alunos || []).join('\n'))}</textarea>
+      </div>
+      <div>
+        <label for="tOndeParei" class="block font-medium mb-1">Onde parei / Diário de Aula</label>
+        <textarea id="tOndeParei" maxlength="500" rows="2" class="w-full border rounded-lg p-2" placeholder="Ex: Parei na pág. 42, falta corrigir ex. 3">${esc(t?.ondeParei || '')}</textarea>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-5">
+      <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg border text-sm">Cancelar</button>
+      <button type="button" data-action="save-turma" data-id="${t ? t.id : ''}" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm">Salvar Turma</button>
+    </div>
+  `);
+}
+
+function cleanStudentLines() {
+  const ta = document.getElementById("tAlunos");
+  const lines = ta.value.split("\n")
+    .map(l => l.trim().replace(/^\d+[\s.\-–)]+/, "").replace(/\s{2,}/g, " ").trim())
+    .filter(l => l.length >= 3);
+  ta.value = [...new Set(lines)].join("\n");
+}
+
+async function importPdfToTurma(file) {
+  if (!file || !window.pdfjsLib) return;
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+  const buffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+  let texto = "";
+
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    texto += content.items.map(item => item.str).join("\n") + "\n";
+  }
+
+  const nomes = [...new Set(
+    texto.split("\n")
+      .map(l => l.trim().replace(/^\d+[\s.\-–)]+/, "").replace(/\s{2,}/g, " ").trim())
+      .filter(l => l.length >= 4 && /[A-Za-zÀ-ÿ]/.test(l))
+  )];
+
+  const ta = document.getElementById("tAlunos");
+  ta.value = ta.value.trim() ? `${ta.value.trim()}\n${nomes.join("\n")}` : nomes.join("\n");
+}
+
+function saveTurma(id) {
+  const alunos = [...new Set(document.getElementById("tAlunos").value.split("\n").map(s => cap(s, 120)).filter(Boolean))];
+  const item = {
+    id: id ? Number(id) : generateSafeId(),
+    nome: cap(document.getElementById("tNome").value, 60) || "Nova Turma",
+    alunos,
+    ondeParei: cap(document.getElementById("tOndeParei").value, 500),
+    atualizadoEm: Date.now()
+  };
+  state.turmas = [...state.turmas.filter(x => String(x.id) !== String(item.id)), item].sort((a,b) => a.nome.localeCompare(b.nome));
+  pushCloud();
+  renderTurmas();
+  closeModal();
+}
+
+function deleteTurma(id) {
+  if (!confirm("Excluir esta turma?")) return;
+  state.turmas = state.turmas.filter(x => String(x.id) !== String(id));
+  pushCloud();
+  renderTurmas();
+}
+
+// --- ATIVIDADES MODAL ---
+function openActivityModal(id = null) {
+  const a = id ? state.atividades.find(x => String(x.id) === String(id)) : null;
+  const connected = isClassroomConnected();
+  const canSendClassroom = !a?.classroomLink;
+
+  const classroomBlock = canSendClassroom ? `
+    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-bold text-slate-700">🎓 Google Sala de Aula</span>
+        ${connected ? `<span class="text-[11px] text-emerald-700 font-semibold">Conectado</span>` : `<button type="button" data-action="open-classroom" class="text-xs text-indigo-600 font-semibold hover:underline">Conectar agora</button>`}
+      </div>
+      ${connected && classroomCourses.length ? `
+        <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+          <input type="checkbox" id="aSendClassroom" />
+          Enviar esta atividade também para o Google Sala de Aula
+        </label>
+        <div id="aClassroomFields" class="hidden space-y-2 pt-1">
+          <div>
+            <label for="aClassroomCourse" class="block text-xs font-medium mb-1">Turma no Classroom</label>
+            <select id="aClassroomCourse" class="w-full border rounded-lg p-2 text-xs bg-white">
+              ${classroomCourses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.section ? ` (${esc(c.section)})` : ""}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label for="aClassroomDesc" class="block text-xs font-medium mb-1">Instruções / Descrição (opcional)</label>
+            <textarea id="aClassroomDesc" maxlength="1000" rows="2" class="w-full border rounded-lg p-2 text-xs bg-white" placeholder="Orientações para os alunos..."></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-2 items-center">
+            <div>
+              <label for="aClassroomPoints" class="block text-xs font-medium mb-1">Pontuação (opcional)</label>
+              <input id="aClassroomPoints" type="number" min="0" max="1000" step="0.5" class="w-full border rounded-lg p-1.5 text-xs bg-white" placeholder="Ex: 10" />
+            </div>
+            <label class="flex items-center gap-1.5 text-xs pt-4 cursor-pointer">
+              <input type="checkbox" id="aClassroomPublish" />
+              Publicar imediatamente
+            </label>
+          </div>
+          <p class="text-[11px] text-slate-500">Por segurança, sem marcar a opção acima, a atividade entra como <strong>Rascunho</strong> no Classroom.</p>
+        </div>
+      ` : `
+        <p class="text-xs text-slate-500">${connected ? "Nenhuma turma ativa encontrada no seu Classroom." : "Conecte sua conta institucional para publicar atividades direto nas turmas."}</p>
+      `}
+    </div>
+  ` : `
+    <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+      🎓 Atividade já vinculada ao Google Sala de Aula (<a href="${esc(a.classroomLink)}" target="_blank" rel="noopener noreferrer" class="underline font-semibold">abrir no Classroom ↗</a>).
+    </div>
+  `;
+
+  openModal(`
+    <h2 class="text-lg font-bold mb-4">${a ? "Editar Atividade" : "Inserir nova atividade"}</h2>
+    <div class="space-y-3 text-sm">
+      <div>
+        <label for="aTitulo" class="block font-medium mb-1">Nome da atividade</label>
+        <input id="aTitulo" maxlength="100" class="w-full border rounded-lg p-2" value="${esc(a?.titulo || '')}" placeholder="Ex: Lista de Exercícios 1" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="aDisc" class="block font-medium mb-1">Matéria</label>
+          <select id="aDisc" class="w-full border rounded-lg p-2">
+            ${MATERIAS.map(m => `<option ${m === (a?.disciplina || MATERIAS[0]) ? "selected" : ""}>${esc(m)}</option>`).join("")}
+          </select>
+        </div>
+        <div>
+          <label for="aTrim" class="block font-medium mb-1">Trimestre</label>
+          <select id="aTrim" class="w-full border rounded-lg p-2">
+            ${TRIMESTRES.map(t => `<option ${t === (a?.trimestre || TRIMESTRES[0]) ? "selected" : ""}>${esc(t)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="aData" class="block font-medium mb-1">Data da atividade / entrega</label>
+        <input id="aData" type="date" class="w-full border rounded-lg p-2" value="${toDateInput(a?.dataMillis || Date.now())}" />
+      </div>
+      ${a ? `
+        <div>
+          <label for="aTurmaManual" class="block font-medium mb-1">Turma</label>
+          <input id="aTurmaManual" maxlength="60" class="w-full border rounded-lg p-2" value="${esc(a.turma)}" />
+        </div>
+      ` : `
+        <div>
+          <label for="aTurmaSel" class="block font-medium mb-1">Turma cadastrada</label>
+          <select id="aTurmaSel" class="w-full border rounded-lg p-2">
+            ${state.turmas.map(t => `<option value="${t.id}">${esc(t.nome)} (${t.alunos.length} alunos)</option>`).join("")}
+            <option value="">Digitar manualmente</option>
+          </select>
+        </div>
+        <div id="aManualWrap" class="${state.turmas.length ? 'hidden' : ''} space-y-2">
+          <input id="aTurmaManual" maxlength="60" class="w-full border rounded-lg p-2" placeholder="Nome da turma" />
+          <textarea id="aAlunosManual" rows="4" class="w-full border rounded-lg p-2" placeholder="Alunos (1 por linha)"></textarea>
+        </div>
+      `}
+      ${classroomBlock}
+    </div>
+    <div class="flex justify-end gap-2 mt-5">
+      <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg border text-sm">Cancelar</button>
+      <button type="button" id="btnSaveActivity" data-action="save-activity" data-id="${a ? a.id : ''}" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm">Salvar</button>
+    </div>
+  `);
+}
+
+async function saveActivity(id) {
+  const existing = id ? state.atividades.find(x => String(x.id) === String(id)) : null;
+  let turmaNome, entregas;
+  if (existing) {
+    turmaNome = cap(document.getElementById("aTurmaManual").value, 60) || existing.turma;
+    entregas = existing.entregas;
+  } else {
+    const selId = document.getElementById("aTurmaSel").value;
+    const t = state.turmas.find(x => String(x.id) === selId);
+    turmaNome = t ? t.nome : (cap(document.getElementById("aTurmaManual").value, 60) || "Sem turma");
+    const alunos = t ? t.alunos : document.getElementById("aAlunosManual").value.split("\n").map(s => cap(s, 120)).filter(Boolean);
+    entregas = {};
+    alunos.forEach(al => { entregas[al] = "NAO_ENTREGOU"; });
+  }
+
+  const titulo = cap(document.getElementById("aTitulo").value, 100) || "Atividade";
+  const dueDateStr = document.getElementById("aData").value;
+  let classroomLink = existing?.classroomLink || "";
+  let classroomState = existing?.classroomState || "";
+
+  const sendClassroomEl = document.getElementById("aSendClassroom");
+  if (sendClassroomEl && sendClassroomEl.checked) {
+    const saveBtn = document.getElementById("btnSaveActivity");
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Enviando ao Classroom...";
+    }
+    try {
+      const created = await createClassroomCourseWork({
+        courseId: document.getElementById("aClassroomCourse").value,
+        title: titulo,
+        description: document.getElementById("aClassroomDesc").value,
+        dueDateStr,
+        maxPoints: document.getElementById("aClassroomPoints").value,
+        publishNow: document.getElementById("aClassroomPublish").checked
+      });
+      classroomLink = created.alternateLink;
+      classroomState = created.state;
+    } catch (err) {
+      alert(err.message + "\n\nA atividade será salva normalmente no Gestor do Professor.");
+    }
+  }
+
+  const item = {
+    id: id ? Number(id) : generateSafeId(),
+    titulo,
+    disciplina: document.getElementById("aDisc").value,
+    turma: turmaNome,
+    trimestre: document.getElementById("aTrim").value,
+    dataMillis: fromDateInput(dueDateStr),
+    entregas,
+    notas: existing?.notas || {},
+    classroomLink,
+    classroomState
+  };
+  state.atividades = [...state.atividades.filter(x => String(x.id) !== String(item.id)), item].sort((a,b) => b.dataMillis - a.dataMillis);
+  pushCloud();
+  renderAtividades();
+  openChecklistModal(item.id);
+}
+
+function openChecklistModal(id) {
+  const a = state.atividades.find(x => String(x.id) === String(id));
+  if (!a) return;
+  const rows = Object.entries(a.entregas || {}).map(([aluno, st]) => {
+    const badge = st === "ENTREGOU"
+      ? `<span class="badge-ok px-2.5 py-1 rounded-full text-xs font-bold">Entregou</span>`
+      : st === "ATRASADO"
+      ? `<span class="badge-late px-2.5 py-1 rounded-full text-xs font-bold">Atrasado</span>`
+      : `<span class="badge-pending px-2.5 py-1 rounded-full text-xs font-bold">Não entregou</span>`;
+    const nota = (a.notas && a.notas[aluno]) ? esc(a.notas[aluno]) : "";
+    return `
+      <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border hover:bg-slate-50">
+        <button type="button" data-action="toggle-status" data-id="${a.id}" data-aluno="${esc(aluno)}" class="flex-1 text-left text-sm">
+          ${esc(aluno)}
+        </button>
+        <button type="button" data-action="toggle-status" data-id="${a.id}" data-aluno="${esc(aluno)}">${badge}</button>
+        <button type="button" data-action="set-nota" data-id="${a.id}" data-aluno="${esc(aluno)}" class="text-xs px-2.5 py-1 rounded-lg border text-indigo-700 hover:bg-indigo-50 font-semibold">
+          ${nota ? "Nota: " + nota : "Nota"}
+        </button>
+      </div>`;
+  }).join("");
+
+  openModal(`
+    <div class="flex justify-between items-start mb-3">
+      <div>
+        <h2 class="text-lg font-bold">${esc(a.titulo)}</h2>
+        <p class="text-xs text-slate-500">${esc(a.disciplina)} • ${esc(a.turma)} • ${esc(a.trimestre)} • ${fmtDate(a.dataMillis)}</p>
+        <div class="flex items-center gap-3 mt-1">
+          <button type="button" data-action="open-activity-modal" data-id="${a.id}" class="text-xs text-indigo-600 font-semibold hover:underline">Editar informações</button>
+          ${a.classroomLink ? `<a href="${esc(a.classroomLink)}" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-700 font-semibold hover:underline">🎓 Abrir no Classroom ↗</a>` : ""}
+        </div>
+      </div>
+      <button type="button" data-action="close-modal" aria-label="Fechar" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <p class="text-xs text-slate-400 mb-2">Clique no aluno ou status para alternar: Não entregou → Entregou → Atrasado</p>
+    <div class="space-y-1.5 max-h-80 overflow-y-auto pr-1">${rows || '<p class="text-sm text-slate-400">Nenhum aluno na lista.</p>'}</div>
+    <div class="flex gap-2 mt-4">
+      <input id="newStudentInput" maxlength="120" class="flex-1 border rounded-lg px-3 py-1.5 text-sm" placeholder="Adicionar aluno..." />
+      <button type="button" data-action="add-student" data-id="${a.id}" aria-label="Adicionar aluno" class="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-sm font-semibold">+</button>
+    </div>
+    <div class="flex flex-wrap justify-between gap-2 mt-5">
+      <div class="flex gap-2">
+        <button type="button" data-action="export-csv" data-id="${a.id}" class="px-3 py-2 rounded-lg border text-slate-700 font-semibold text-sm">Exportar CSV</button>
+        <button type="button" data-action="print-pdf" data-id="${a.id}" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-semibold text-sm">Imprimir / PDF</button>
+      </div>
+      <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg border text-sm">Fechar</button>
+    </div>
+  `);
+}
+
+function setStudentNota(id, aluno) {
+  const a = state.atividades.find(x => String(x.id) === String(id));
+  if (!a) return;
+  a.notas = a.notas || {};
+  const atual = a.notas[aluno] || "";
+  const nova = prompt(`Nota de ${aluno} (deixe vazio para limpar):`, atual);
+  if (nova === null) return;
+  if (nova.trim() === "") delete a.notas[aluno];
+  else a.notas[aluno] = cap(nova, 20);
+  pushCloud();
+  renderAtividades();
+  openChecklistModal(a.id);
+}
+
+function exportActivityCsv(id) {
+  const a = state.atividades.find(x => String(x.id) === String(id));
+  if (!a) return;
+  const linhas = ["Numero;Aluno;Status;Nota"];
+  Object.entries(a.entregas || {}).forEach(([aluno, st], i) => {
+    const status = st === "ENTREGOU" ? "Entregou" : st === "ATRASADO" ? "Atrasado" : "Nao entregou";
+    const nota = String((a.notas && a.notas[aluno]) || "").replace(/;/g, ",");
+    linhas.push(`${i + 1};${aluno.replace(/;/g, ",")};${status};${nota}`);
+  });
+  const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `Notas_${a.turma}_${a.titulo}.csv`.replace(/[^a-zA-Z0-9._-]/g, "_");
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function toggleStatus(id, aluno) {
+  const a = state.atividades.find(x => String(x.id) === String(id));
+  if (!a) return;
+  const cur = a.entregas[aluno] || "NAO_ENTREGOU";
+  a.entregas[aluno] = cur === "NAO_ENTREGOU" ? "ENTREGOU" : cur === "ENTREGOU" ? "ATRASADO" : "NAO_ENTREGOU";
+  pushCloud();
+  renderAtividades();
+  openChecklistModal(a.id);
+}
+
+function addStudentToActivity(id) {
+  const inp = document.getElementById("newStudentInput");
+  const nome = cap(inp.value, 120);
+  if (!nome) return;
+  const a = state.atividades.find(x => String(x.id) === String(id));
+  if (!a) return;
+  a.entregas[nome] = "NAO_ENTREGOU";
+  pushCloud();
+  renderAtividades();
+  openChecklistModal(a.id);
+}
+
+function deleteActivity(id) {
+  if (!confirm("Excluir esta atividade?")) return;
+  state.atividades = state.atividades.filter(x => String(x.id) !== String(id));
+  pushCloud();
+  renderAtividades();
+}
+
+function printActivityPdf(id) {
+  const a = state.atividades.find(x => String(x.id) === String(id));
+  if (!a) return;
+  const entries = Object.entries(a.entregas || {});
+  const ent = entries.filter(([,s]) => s === "ENTREGOU").length;
+  const atr = entries.filter(([,s]) => s === "ATRASADO").length;
+  const pen = entries.length - ent - atr;
+
+  const html = `<!DOCTYPE html>
+    <html lang="pt-BR"><head><meta charset="UTF-8"><title>${esc(a.titulo)}</title>
+    <style>body{font-family:Arial,sans-serif;padding:24px;color:#1e293b}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left;font-size:13px}.ok{color:#16803c;font-weight:bold}.atr{color:#be6e00;font-weight:bold}.pen{color:#b91c1c;font-weight:bold}</style>
+    </head><body>
+    <h2>Relatório de Entrega de Atividade</h2>
+    <p><strong>Atividade:</strong> ${esc(a.titulo)} | <strong>Disciplina:</strong> ${esc(a.disciplina)} | <strong>Turma:</strong> ${esc(a.turma)} | ${esc(a.trimestre)}</p>
+    <p><strong>Data:</strong> ${fmtDate(a.dataMillis)} | Entregou: ${ent} | Atrasado: ${atr} | Não entregou: ${pen}</p>
+    <table><thead><tr><th>Nº</th><th>Aluno</th><th>Status</th><th>Nota</th></tr></thead><tbody>
+    ${entries.map(([al, st], i) => {
+      const [lbl, cls] = st === "ENTREGOU" ? ["Entregou","ok"] : st === "ATRASADO" ? ["Atrasado","atr"] : ["Não entregou","pen"];
+      const nota = (a.notas && a.notas[al]) ? esc(a.notas[al]) : "-";
+      return `<tr><td>${i+1}</td><td>${esc(al)}</td><td class="${cls}">${lbl}</td><td>${nota}</td></tr>`;
+    }).join("")}
+    </tbody></table>
+    <script>window.onload=()=>window.print();<\/script></body></html>`;
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+// --- HORÁRIOS MODAL ---
+function openScheduleModal(id = null) {
+  const s = id ? (state.horarios || []).find(x => String(x.id) === String(id)) : null;
+  const filterEl = document.getElementById("horariosDayFilter");
+  const defaultDia = s?.dia || (filterEl && filterEl.value !== "Todos" ? filterEl.value : "Segunda");
+
+  openModal(`
+    <h2 class="text-lg font-bold mb-4">${s ? "Editar aula" : "Nova aula"}</h2>
+    <div class="space-y-3 text-sm">
+      <div>
+        <label for="sDia" class="block font-medium mb-1">Dia</label>
+        <select id="sDia" class="w-full border rounded-lg p-2">
+          ${DIAS_SEMANA.map(d => `<option ${d === defaultDia ? "selected" : ""}>${esc(d)}</option>`).join("")}
+        </select>
+      </div>
+      <div>
+        <label for="sHora" class="block font-medium mb-1">Horário</label>
+        <input id="sHora" maxlength="20" class="w-full border rounded-lg p-2" value="${esc(s?.horario || '07:30')}" />
+      </div>
+      <div>
+        <label for="sDisc" class="block font-medium mb-1">Disciplina</label>
+        <input id="sDisc" maxlength="80" class="w-full border rounded-lg p-2" value="${esc(s?.disciplina || 'História')}" />
+      </div>
+      <div>
+        <label for="sTurma" class="block font-medium mb-1">Turma</label>
+        <input id="sTurma" maxlength="60" list="turmasDatalistHorarios" class="w-full border rounded-lg p-2" value="${esc(s?.turma || '')}" placeholder="Ex: 8º A, 2º EM" />
+        <datalist id="turmasDatalistHorarios">${state.turmas.map(t => `<option value="${esc(t.nome)}">`).join("")}</datalist>
+      </div>
+    </div>
+    <div class="flex justify-end gap-2 mt-5">
+      <button type="button" data-action="close-modal" class="px-4 py-2 rounded-lg border text-sm">Cancelar</button>
+      <button type="button" data-action="save-schedule" data-id="${s ? s.id : ''}" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold text-sm">Salvar</button>
+    </div>
+  `);
+}
+
+function saveSchedule(id) {
+  const item = {
+    id: id ? Number(id) : generateSafeId(),
+    dia: document.getElementById("sDia").value,
+    horario: cap(document.getElementById("sHora").value, 20),
+    disciplina: cap(document.getElementById("sDisc").value, 80),
+    turma: cap(document.getElementById("sTurma").value, 60)
+  };
+  state.horarios = [...(state.horarios || []).filter(x => String(x.id) !== String(item.id)), item];
+  pushCloud();
+  renderHorarios();
+  closeModal();
+}
+
+function deleteSchedule(id) {
+  if (!confirm("Excluir esta aula?")) return;
+  state.horarios = (state.horarios || []).filter(x => String(x.id) !== String(id));
+  pushCloud();
+  renderHorarios();
+}
+
+// --- DELEGAÇÃO DE EVENTOS (sem handlers inline com interpolação) ---
+document.getElementById("btnLogin").addEventListener("click", doLogin);
+document.getElementById("btnRegister").addEventListener("click", doRegister);
+document.getElementById("btnGoogleLogin").addEventListener("click", doGoogleLogin);
+document.getElementById("btnReset").addEventListener("click", doReset);
+document.getElementById("horariosDayFilter").addEventListener("change", renderHorarios);
+
+document.addEventListener("click", ev => {
+  const target = ev.target.closest("[data-action]");
+  if (!target) return;
+  const action = target.dataset.action;
+  const id = target.dataset.id || null;
+
+  switch (action) {
+    case "switch-tab": switchTab(target.dataset.tab); break;
+    case "logout": doLogout(); break;
+    case "open-classroom": openClassroomModal(); break;
+    case "classroom-connect": connectClassroom(); break;
+    case "classroom-refresh": fetchClassroomCourses().then(openClassroomModal); break;
+    case "classroom-disconnect": disconnectClassroom(true); break;
+    case "classroom-email-ti": openTiEmail(); break;
+    case "open-privacy": openPrivacyModal(); break;
+    case "clear-all-data": clearAllData(); break;
+    case "close-modal": closeModal(); break;
+    case "filter-provas": filtroProvas = target.dataset.value; renderAll(); break;
+    case "filter-atividades": filtroAtividades = target.dataset.value; renderAll(); break;
+    case "open-exam-modal": openExamModal(id); break;
+    case "save-exam": saveExam(id); break;
+    case "delete-exam": ev.stopPropagation(); deleteExam(id); break;
+    case "open-turma-modal": openTurmaModal(id); break;
+    case "clean-students": cleanStudentLines(); break;
+    case "save-turma": saveTurma(id); break;
+    case "delete-turma": ev.stopPropagation(); deleteTurma(id); break;
+    case "open-activity-modal": openActivityModal(id); break;
+    case "save-activity": saveActivity(id); break;
+    case "delete-activity": ev.stopPropagation(); deleteActivity(id); break;
+    case "open-checklist": openChecklistModal(id); break;
+    case "toggle-status": toggleStatus(id, target.dataset.aluno); break;
+    case "set-nota": setStudentNota(id, target.dataset.aluno); break;
+    case "add-student": addStudentToActivity(id); break;
+    case "export-csv": exportActivityCsv(id); break;
+    case "print-pdf": printActivityPdf(id); break;
+    case "open-schedule-modal": openScheduleModal(id); break;
+    case "save-schedule": saveSchedule(id); break;
+    case "delete-schedule": ev.stopPropagation(); deleteSchedule(id); break;
+  }
+});
+
+document.addEventListener("change", ev => {
+  if (ev.target.id === "fDisc") {
+    document.getElementById("fDiscCustomWrap")?.classList.toggle("hidden", ev.target.value !== "Outra");
+  } else if (ev.target.id === "aTurmaSel") {
+    document.getElementById("aManualWrap")?.classList.toggle("hidden", ev.target.value !== "");
+  } else if (ev.target.id === "tPdfInput") {
+    importPdfToTurma(ev.target.files[0]);
+  } else if (ev.target.id === "aSendClassroom") {
+    document.getElementById("aClassroomFields")?.classList.toggle("hidden", !ev.target.checked);
+  }
+});
+</script>
+</body>
+</html>
