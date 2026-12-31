@@ -1,0 +1,96 @@
+{
+  "id": "./index.html",
+  "name": "Gestor do Professor",
+  "short_name": "Gestor Prof.",
+  "description": "Painel do professor para organizar provas, atividades, turmas, horários, diário, fechamento trimestral e integração com o Google Sala de Aula.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#4f46e5",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Hoje",
+      "short_name": "Hoje",
+      "description": "Abrir aulas do dia e próximos 7 dias",
+      "url": "./index.html?tab=hoje",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Provas",
+      "short_name": "Provas",
+      "description": "Abrir agenda de provas",
+      "url": "./index.html?tab=provas",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Atividades",
+      "short_name": "Atividades",
+      "description": "Abrir entregas e grade de notas",
+      "url": "./index.html?tab=atividades",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Turmas",
+      "short_name": "Turmas",
+      "description": "Abrir turmas, diário e sorteador",
+      "url": "./index.html?tab=turmas",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
