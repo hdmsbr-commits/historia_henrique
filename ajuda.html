@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="description" content="Guia passo a passo de todas as configurações do Gestor do Professor (beta 0.2)." />
+  <title>Ajuda e Guia de Configurações — Gestor do Professor (beta 0.2)</title>
+  <link id="dynamicFavicon" rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #f1f5f9;
+      --border-default: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --brand-primary: #4f46e5;
+      --brand-primary-hover: #4338ca;
+      --brand-soft: #eef2ff;
+      --brand-text: #4338ca;
+      --status-ok-bg: #ecfdf5;
+      --status-ok-text: #15803d;
+      --status-ok-border: #a7f3d0;
+      --status-late-bg: #fffbeb;
+      --status-late-text: #b45309;
+      --status-late-border: #fde68a;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    html[data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #131c31;
+      --bg-subtle: #1a2640;
+      --bg-hover: #21304f;
+      --border-default: #26344f;
+      --border-strong: #374a6e;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --brand-primary: #6366f1;
+      --brand-primary-hover: #818cf8;
+      --brand-soft: rgba(99, 102, 241, 0.18);
+      --brand-text: #a5b4fc;
+      --status-ok-bg: rgba(16, 185, 129, 0.16);
+      --status-ok-text: #6ee7b7;
+      --status-ok-border: rgba(16, 185, 129, 0.35);
+      --status-late-bg: rgba(245, 158, 11, 0.16);
+      --status-late-text: #fcd34d;
+      --status-late-border: rgba(245, 158, 11, 0.35);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-sm);
+    }
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+    .text-brand { color: var(--brand-text); }
+    .border-def { border-color: var(--border-default); }
+    .badge-brand { background-color: var(--brand-soft); color: var(--brand-text); }
+    .badge-ok { background-color: var(--status-ok-bg); color: var(--status-ok-text); border: 1px solid var(--status-ok-border); }
+    .badge-tip { background-color: var(--status-late-bg); color: var(--status-late-text); border: 1px solid var(--status-late-border); }
+    .btn-primary {
+      background-color: var(--brand-primary);
+      color: #ffffff;
+      font-weight: 600;
+      border-radius: 0.6rem;
+    }
+    .btn-primary:hover { background-color: var(--brand-primary-hover); }
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-radius: 0.6rem;
+    }
+    .btn-secondary:hover { background-color: var(--bg-hover); }
+    .step-num {
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 9999px;
+      background-color: var(--brand-primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kbd {
+      display: inline-block;
+      padding: 0.1rem 0.45rem;
+      font-size: 0.72rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+      border-radius: 0.35rem;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+    .toc-link {
+      display: block;
+      padding: 0.45rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .toc-link:hover {
+      background-color: var(--bg-hover);
+      color: var(--brand-text);
+    }
+    .help-card { scroll-margin-top: 1.5rem; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="max-w-6xl mx-auto p-3 sm:p-6 space-y-5">
+
+    <header class="surface-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="helpLogoWrap" class="w-10 h-10 rounded-xl text-white font-bold flex items-center justify-center shrink-0" style="background: var(--brand-primary)">GP</div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold text-brand">Central de Ajuda</h1>
+            <span class="badge-brand px-2 py-0.5 rounded text-[11px] font-bold">beta 0.2</span>
+          </div>
+          <p class="text-xs text-mut">Guia passo a passo de todas as configurações do Gestor do Professor</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="btnToggleTheme" class="btn-secondary px-3 py-1.5 text-xs" aria-label="Alternar tema claro ou escuro">🌓 Tema</button>
+        <a href="./index.html" class="btn-primary px-4 py-1.5 text-xs inline-flex items-center gap-1.5">← Voltar ao Painel</a>
+      </div>
+    </header>
+
+    <div class="grid gap-5 lg:grid-cols-4 items-start">
+
+      <aside class="lg:col-span-1 lg:sticky lg:top-5 surface-card rounded-2xl p-4 space-y-3">
+        <div>
+          <label for="helpSearch" class="block text-xs font-bold mb-1.5">🔎 Buscar na ajuda</label>
+          <input id="helpSearch" type="search" placeholder="Ex: logotipo, bimestral, PIN..." class="w-full px-3 py-2 text-xs rounded-lg border border-def" style="background: var(--bg-subtle); color: var(--text-primary);" />
+        </div>
+        <nav aria-label="Índice de configurações" class="space-y-0.5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-mut px-2 pt-1 pb-1">Configurações</p>
+          <a href="#perfil-nome" class="toc-link">1. Nome e título da página</a>
+          <a href="#perfil-logo" class="toc-link">2. Logotipo em JPG</a>
+          <a href="#perfil-regime" class="toc-link">3. Bimestral ou Trimestral</a>
+          <a href="#escolas" class="toc-link">4. Adicionar nova escola</a>
+          <a href="#temas" class="toc-link">5. Temas e aparência</a>
+          <a href="#acessibilidade" class="toc-link">6. Acessibilidade</a>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-mut px-2 pt-3 pb-1">Outras opções</p>
+          <a href="#seguranca" class="toc-link">7. Segurança, Backup e LGPD</a>
+          <a href="#classroom" class="toc-link">8. Google Classroom e Agenda</a>
+          <a href="#atalhos" class="toc-link">9. Atalhos de teclado</a>
+          <a href="#faq" class="toc-link">10. Dúvidas rápidas</a>
+        </nav>
+      </aside>
+
+      <main class="lg:col-span-3 space-y-5" id="helpContent">
+
+        <section class="surface-card rounded-2xl p-5 sm:p-6 space-y-2 help-card" data-keywords="como abrir configuracoes menu alt g introducao">
+          <h2 class="text-xl font-bold">Como abrir o menu de Configurações</h2>
+          <p class="text-sm text-sec leading-relaxed">
+            No painel principal do Gestor do Professor, você pode abrir as configurações de duas formas: clicando no botão
+            <strong>⚙️ Config.</strong> no canto superior direito do cabeçalho ou pressionando <span class="kbd">Alt</span> + <span class="kbd">G</span> no teclado.
+          </p>
+          <div class="badge-tip rounded-xl p-3 text-xs leading-relaxed">
+            <strong>Dica:</strong> Todas as preferências de tema, logotipo, nome, regime letivo, escolas e acessibilidade ficam salvas no seu navegador e também são sincronizadas com sua conta no Firebase quando você está conectado.
+          </div>
+        </section>
+
+        <section id="perfil-nome" class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 help-card" data-keywords="nome professor titulo pagina perfil cabecalho pdf whatsapp">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">👤</span>
+            <div>
+              <h2 class="text-lg font-bold">1. Inserir seu nome e título da página</h2>
+              <p class="text-xs text-mut">Caminho: <strong>⚙️ Config. → 👤 Perfil &amp; Período</strong></p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-sec">
+            <li class="flex gap-3"><span class="step-num">1</span><span>Clique em <strong>⚙️ Config.</strong> no topo da página e confirme que a aba <strong>👤 Perfil &amp; Período</strong> está selecionada.</span></li>
+            <li class="flex gap-3"><span class="step-num">2</span><span>No campo <strong>Seu nome</strong>, digite como deseja ser identificado (ex.: <em>Prof. Henrique Silva</em>).</span></li>
+            <li class="flex gap-3"><span class="step-num">3</span><span>Se quiser, altere também o <strong>Título da página</strong> (por padrão, <em>Gestor do Professor</em>).</span></li>
+            <li class="flex gap-3"><span class="step-num">4</span><span>Clique em <strong>Salvar nome e título</strong>.</span></li>
+          </ol>
+          <div class="surface-subtle rounded-xl p-3 text-xs text-sec">
+            <strong>Onde isso aparece?</strong> No cabeçalho principal, no título da aba do navegador, no topo de todos os relatórios PDF (boletim, dossiê, plano de aula, BNCC) e na variável <span class="kbd">{PROFESSOR}</span> das mensagens do WhatsApp.
+          </div>
+        </section>
+
+        <section id="perfil-logo" class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 help-card" data-keywords="logotipo logo jpg png webp imagem cabecalho login favicon">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🖼️</span>
+            <div>
+              <h2 class="text-lg font-bold">2. Alterar o logotipo da página por um JPG</h2>
+              <p class="text-xs text-mut">Caminho: <strong>⚙️ Config. → 👤 Perfil &amp; Período → Logotipo da página</strong></p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-sec">
+            <li class="flex gap-3"><span class="step-num">1</span><span>Abra <strong>⚙️ Config. → 👤 Perfil &amp; Período</strong> e localize o quadro <strong>Logotipo da página</strong>.</span></li>
+            <li class="flex gap-3"><span class="step-num">2</span><span>Clique em <strong>📤 Escolher imagem JPG</strong> e selecione o arquivo no seu computador ou celular (aceita <strong>.jpg</strong>, <strong>.png</strong> ou <strong>.webp</strong> de até 5 MB).</span></li>
+            <li class="flex gap-3"><span class="step-num">3</span><span>Aguarde um instante: o próprio site redimensiona e otimiza a imagem automaticamente para 256×256 px em JPEG leve.</span></li>
+            <li class="flex gap-3"><span class="step-num">4</span><span>No seletor ao lado, escolha o formato de exibição: <strong>Cantos arredondados</strong>, <strong>Circular</strong> ou <strong>Quadrado</strong>.</span></li>
+            <li class="flex gap-3"><span class="step-num">5</span><span>Para voltar ao ícone original <strong>GP</strong>, clique em <strong>Restaurar GP</strong>.</span></li>
+          </ol>
+          <div class="badge-ok rounded-xl p-3 text-xs leading-relaxed">
+            <strong>Resultado:</strong> O novo logotipo passa a aparecer no cabeçalho, na tela de login, no ícone da aba do navegador (<em>favicon</em>) e no cabeçalho dos relatórios em PDF.
+          </div>
+        </section>
+
+        <section id="perfil-regime" class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 help-card" data-keywords="trimestral bimestral periodo ano letivo converter">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">📅</span>
+            <div>
+              <h2 class="text-lg font-bold">3. Alternar entre regime Trimestral e Bimestral</h2>
+              <p class="text-xs text-mut">Caminho: <strong>⚙️ Config. → 👤 Perfil &amp; Período → Divisão do Ano Letivo</strong></p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-sec">
+            <li class="flex gap-3"><span class="step-num">1</span><span>No menu <strong>👤 Perfil &amp; Período</strong>, role até <strong>Divisão do Ano Letivo (Regime padrão)</strong>.</span></li>
+            <li class="flex gap-3"><span class="step-num">2</span><span>Clique em <strong>Trimestral (3 períodos)</strong> para usar <em>1º, 2º e 3º Trimestre</em>, ou em <strong>Bimestral (4 períodos)</strong> para usar <em>1º, 2º, 3º e 4º Bimestre</em>.</span></li>
+            <li class="flex gap-3"><span class="step-num">3</span><span>Os filtros de Provas, Atividades, Fechamento, BNCC, Banco de Questões e Painel se atualizam imediatamente.</span></li>
+            <li class="flex gap-3"><span class="step-num">4</span><span><em>(Opcional)</em> Se você já tinha registros antigos cadastrados no outro formato, use os botões <strong>Converter registros antigos → Bimestres</strong> ou <strong>→ Trimestres</strong>.</span></li>
+          </ol>
+          <div class="badge-tip rounded-xl p-3 text-xs leading-relaxed">
+            <strong>Leciona em duas escolas com regimes diferentes?</strong> Não precisa trocar o padrão global o tempo todo — você pode definir o regime específico de cada escola na etapa abaixo.
+          </div>
+        </section>
+
+        <section id="escolas" class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 help-card" data-keywords="escola nova escola adicionar multi-escola filtrar turmas cor media">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🏫</span>
+            <div>
+              <h2 class="text-lg font-bold">4. Acrescentar e gerenciar mais de uma escola</h2>
+              <p class="text-xs text-mut">Caminho: <strong>⚙️ Config. → 🏫 Escolas</strong></p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-sec">
+            <li class="flex gap-3"><span class="step-num">1</span><span>Clique na aba <strong>🏫 Escolas</strong> dentro do menu de Configurações.</span></li>
+            <li class="flex gap-3"><span class="step-num">2</span><span>Preencha o <strong>Nome da escola</strong> e escolha uma <strong>Cor de identificação</strong> (ela aparecerá como selo nos cartões de turmas, provas e atividades).</span></li>
+            <li class="flex gap-3"><span class="step-num">3</span><span>Escolha o <strong>Regime desta escola</strong> (<em>Seguir padrão global</em>, <em>Trimestral</em> ou <em>Bimestral</em>).</span></li>
+            <li class="flex gap-3"><span class="step-num">4</span><span><em>(Opcional)</em> Informe uma <strong>Média mínima</strong> e uma <strong>Nota máxima</strong> próprias se essa escola usar regra diferente do padrão.</span></li>
+            <li class="flex gap-3"><span class="step-num">5</span><span>Clique em <strong>+ Adicionar escola</strong>. Depois de salvar, você pode clicar em <strong>Editar</strong> na escola para enviar um <strong>logotipo JPG exclusivo</strong> para ela.</span></li>
+            <li class="flex gap-3"><span class="step-num">6</span><span>Para organizar registros antigos que ainda estavam sem escola, clique em <strong>Vincular sem escola</strong>.</span></li>
+          </ol>
+          <div class="surface-subtle rounded-xl p-3 text-xs text-sec">
+            <strong>Como filtrar o painel por escola:</strong> Assim que houver ao menos uma escola cadastrada, um seletor <strong>🏫 Todas as escolas</strong> aparece automaticamente no cabeçalho do site. Escolha uma escola nele para ver apenas as turmas, provas, atividades, horários e gráficos daquela unidade.
+          </div>
+        </section>
+
+        <section id="temas" class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 help-card" data-keywords="tema claro escuro automatico paleta cores densidade cantos aparencia">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🎨</span>
+            <div>
+              <h2 class="text-lg font-bold">5. Configurar temas, cores e aparência</h2>
+              <p class="text-xs text-mut">Caminho: <strong>⚙️ Config. → 🎨 Tema &amp; Aparência</strong></p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-sec">
+            <li class="flex gap-3"><span class="step-num">1</span><span>Abra a aba <strong>🎨 Tema &amp; Aparência</strong>.</span></li>
+            <li class="flex gap-3"><span class="step-num">2</span><span>Em <strong>Modo de Cor</strong>, escolha entre <strong>☀️ Claro</strong>, <strong>🌙 Escuro</strong> ou <strong>💻 Automático</strong> (acompanha o tema do seu celular/computador).</span></li>
+            <li class="flex gap-3"><span class="step-num">3</span><span>Em <strong>Paleta de Cores</strong>, clique na cor principal preferida: <em>Índigo, Oceano, Esmeralda, Ametista, Terracota, Bordô</em> ou <em>Grafite</em>.</span></li>
+            <li class="flex gap-3"><span class="step-num">4</span><span>Em <strong>Densidade</strong>, ajuste o espaçamento dos cartões e abas: <em>Compacta</em> (cabe mais conteúdo na tela), <em>Confortável</em> ou <em>Espaçosa</em>.</span></li>
+            <li class="flex gap-3"><span class="step-num">5</span><span>Em <strong>Estilo dos Cantos</strong>, alterne entre <em>Nítido</em>, <em>Padrão</em> ou <em>Arredondado</em>.</span></li>
+          </ol>
+          <p class="text-xs text-mut">Todas as alterações são aplicadas na hora e salvas automaticamente.</p>
+        </section>
+
+        <section id="acessibilidade" class="surface-card rounded-2xl p-5 sm:p-6 space-y-4 help-card" data-keywords="acessibilidade fonte dislexia alto contraste daltonismo cinza regua leitura voz alta tts animacoes foco">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">♿</span>
+            <div>
+              <h2 class="text-lg font-bold">6. Configurar todas as opções de Acessibilidade</h2>
+              <p class="text-xs text-mut">Caminho: <strong>⚙️ Config. → ♿ Acessibilidade</strong> (também disponível na tela de login)</p>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-sm text-sec">
+            <div class="surface-subtle rounded-xl p-4 space-y-2">
+              <h3 class="font-bold text-sm" style="color: var(--text-primary)">Tipografia e Leitura</h3>
+              <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+                <li><strong>Escala da fonte (85% a 150%):</strong> arraste o controle deslizante ou use os botões <span class="kbd">A-</span> / <span class="kbd">A+</span> (também presentes no cabeçalho).</li>
+                <li><strong>Família da fonte:</strong> escolha entre <em>Padrão do sistema</em>, <em>Alta legibilidade</em>, <em>Apoio à dislexia</em>, <em>Serifada</em> ou <em>Monoespaçada</em>.</li>
+                <li><strong>Entrelinhamento, letras e palavras:</strong> aumente o espaço vertical e horizontal para facilitar leitura prolongada.</li>
+              </ul>
+            </div>
+
+            <div class="surface-subtle rounded-xl p-4 space-y-2">
+              <h3 class="font-bold text-sm" style="color: var(--text-primary)">Visão, Contraste e Daltonismo</h3>
+              <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+                <li><strong>Paleta para daltonismo:</strong> ativa combinações <em>Deuteranopia/Protanopia</em> (azul/laranja) ou <em>Tritanopia</em> (ciano/magenta) e adiciona símbolos (<strong>✓</strong>, <strong>▲</strong>, <strong>■</strong>) nos selos de status.</li>
+                <li><strong>Alto contraste (WCAG AAA):</strong> aplica bordas mais grossas e contraste máximo tanto no tema claro quanto no escuro.</li>
+                <li><strong>Escala de cinza:</strong> deixa o painel monocromático para reduzir estímulos visuais.</li>
+                <li><strong>Sublinhar links e foco reforçado:</strong> destaca links com sublinhado e exibe borda grossa ao navegar com a tecla <span class="kbd">Tab</span>.</li>
+              </ul>
+            </div>
+
+            <div class="surface-subtle rounded-xl p-4 space-y-2">
+              <h3 class="font-bold text-sm" style="color: var(--text-primary)">Foco, Motricidade e Leitura em Voz Alta</h3>
+              <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm">
+                <li><strong>Botões e campos ampliados (44px):</strong> aumenta a área de clique/toque para facilitar o uso em celular ou por quem tem dificuldade motora.</li>
+                <li><strong>Reduzir animações:</strong> desliga transições suaves e movimentos da interface.</li>
+                <li><strong>Régua / guia de leitura:</strong> cria uma faixa translúcida (ou máscara que escurece o restante da tela) que acompanha o mouse/toque, com altura ajustável de 28px a 96px.</li>
+                <li><strong>Anúncios para leitor de tela:</strong> envia avisos via <code>aria-live</code> ao trocar de aba ou salvar dados.</li>
+                <li><strong>Ouvir tela atual (<span class="kbd">Alt</span> + <span class="kbd">L</span> ou botão 🔊):</strong> lê em voz alta o texto selecionado ou o conteúdo da aba aberta.</li>
+                <li><strong>Restaurar acessibilidade:</strong> desfaz todas as personalizações de acessibilidade e volta ao padrão com um clique.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="seguranca" class="surface-card rounded-2xl p-5 sm:p-6 space-y-3 help-card" data-keywords="seguranca backup json criptografado pin lgpd auditoria pwa cache notificacoes">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🔒</span>
+            <div>
+              <h2 class="text-lg font-bold">7. Segurança, Backup, PIN e LGPD</h2>
+              <p class="text-xs text-mut">Caminho: botão <strong>🔒 Segurança</strong> no cabeçalho</p>
+            </div>
+          </div>
+          <ul class="list-disc pl-5 space-y-1.5 text-sm text-sec">
+            <li><strong>Sincronização Firestore:</strong> exibe se está em modo granular e permite consultar as regras recomendadas de segurança.</li>
+            <li><strong>Backup e Restauração JSON:</strong> baixe uma cópia simples ou <strong>criptografada com senha (AES-256-GCM)</strong> e restaure mesclando ou substituindo dados.</li>
+            <li><strong>Bloqueio rápido por PIN:</strong> defina um PIN de 4 a 6 dígitos para trancar a tela ao se afastar do computador.</li>
+            <li><strong>Log de auditoria:</strong> histórico técnico de integridade dos eventos com hash chain SHA-256.</li>
+            <li><strong>PWA e Notificações:</strong> instale o app no celular/PC, verifique atualizações, limpe cache offline ou ative alertas locais de provas.</li>
+            <li><strong>Limpeza anual LGPD:</strong> apaga os dados ao final do ano letivo (com opção de baixar backup criptografado antes).</li>
+          </ul>
+        </section>
+
+        <section id="classroom" class="surface-card rounded-2xl p-5 sm:p-6 space-y-3 help-card" data-keywords="google classroom sala de aula agenda oauth client id ics">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">🎓</span>
+            <div>
+              <h2 class="text-lg font-bold">8. Google Classroom e Google Agenda</h2>
+              <p class="text-xs text-mut">Caminho: botão <strong>🎓 Classroom</strong> no cabeçalho</p>
+            </div>
+          </div>
+          <ol class="space-y-2.5 text-sm text-sec">
+            <li class="flex gap-3"><span class="step-num">1</span><span>Cole o seu <strong>Client ID OAuth 2.0 (Web)</strong> público no campo indicado (nunca cole Client Secret).</span></li>
+            <li class="flex gap-3"><span class="step-num">2</span><span>Marque os escopos opcionais que desejar: <strong>Ler lista de alunos</strong> e/ou <strong>Gravar eventos e lembretes no Google Agenda</strong>.</span></li>
+            <li class="flex gap-3"><span class="step-num">3</span><span>Clique em <strong>Conectar Google Sala de Aula</strong>. O token de acesso fica apenas em memória enquanto a aba está aberta.</span></li>
+            <li class="flex gap-3"><span class="step-num">4</span><span>Se a escola exigir liberação, informe o e-mail do TI e use <strong>Solicitar liberação ao TI</strong> para gerar o e-mail pronto.</span></li>
+          </ol>
+        </section>
+
+        <section id="atalhos" class="surface-card rounded-2xl p-5 sm:p-6 space-y-3 help-card" data-keywords="atalhos teclado shortcut ctrl alt enter esc">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">⌨️</span>
+            <h2 class="text-lg font-bold">9. Atalhos de teclado úteis</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-def text-mut">
+                  <th class="py-2 pr-4">Atalho</th>
+                  <th class="py-2">Ação</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/40 text-sec">
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Alt</span> + <span class="kbd">1</span> … <span class="kbd">9</span></td><td class="py-2">Alternar entre as 9 abas principais</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Alt</span> + <span class="kbd">G</span></td><td class="py-2">Abrir menu de Configurações</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Alt</span> + <span class="kbd">L</span></td><td class="py-2">Ler tela atual ou texto selecionado em voz alta</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Alt</span> + <span class="kbd">T</span></td><td class="py-2">Abrir Cronômetro / Timer</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Alt</span> + <span class="kbd">C</span></td><td class="py-2">Abrir Chamada / Frequência</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Ctrl</span> + <span class="kbd">K</span></td><td class="py-2">Busca global rápida</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></td><td class="py-2">Salvar o formulário do modal aberto</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">Esc</span></td><td class="py-2">Fechar modal ou sair do modo apresentação</td></tr>
+                <tr><td class="py-2 pr-4 whitespace-nowrap"><span class="kbd">?</span></td><td class="py-2">Mostrar lista de atalhos dentro do painel</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="faq" class="surface-card rounded-2xl p-5 sm:p-6 space-y-3 help-card" data-keywords="duvidas faq problemas nao aparece atualizacao cache offline">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">💬</span>
+            <h2 class="text-lg font-bold">10. Dúvidas rápidas</h2>
+          </div>
+          <details class="surface-subtle rounded-xl p-3 text-sm">
+            <summary class="font-semibold cursor-pointer">Mudei a configuração, mas abri em outro dispositivo e não atualizou.</summary>
+            <p class="text-xs text-sec mt-2">Verifique no topo do painel se o status está como <strong>Sincronizado</strong> (e não <em>Offline</em>). Estando online, recarregue a página para puxar os dados mais recentes do Firestore.</p>
+          </details>
+          <details class="surface-subtle rounded-xl p-3 text-sm">
+            <summary class="font-semibold cursor-pointer">A versão nova do site não apareceu após atualizar no GitHub.</summary>
+            <p class="text-xs text-sec mt-2">Pressione <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">R</span> no computador ou vá em <strong>🔒 Segurança → Limpar cache offline</strong>. Seus dados salvos na nuvem não são apagados.</p>
+          </details>
+          <details class="surface-subtle rounded-xl p-3 text-sm">
+            <summary class="font-semibold cursor-pointer">Posso usar imagens PNG ou WebP no logotipo?</summary>
+            <p class="text-xs text-sec mt-2">Sim. Além de JPG, o upload aceita PNG e WebP (até 5 MB) e converte automaticamente para JPEG com fundo branco otimizado.</p>
+          </details>
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="text-center text-xs text-mut py-4">
+      Gestor do Professor (beta 0.2) • Página de Ajuda • <a href="./index.html" class="text-brand font-semibold hover:underline">Voltar ao painel</a>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      function applySavedTheme() {
+        try {
+          const prefs = JSON.parse(localStorage.getItem("gp_prefs_v7") || "null");
+          let mode = prefs?.appearance?.colorMode || localStorage.getItem("gp_theme") || "light";
+          if (mode === "system") {
+            mode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          root.setAttribute("data-theme", mode === "dark" ? "dark" : "light");
+          if (prefs?.logoDataUrl && prefs.logoDataUrl.startsWith("data:image/")) {
+            const w = document.getElementById("helpLogoWrap");
+            if (w) {
+              w.innerHTML = `<img src="${prefs.logoDataUrl}" alt="Logotipo" class="w-10 h-10 object-cover rounded-xl border border-def bg-white" />`;
+              w.style.background = "transparent";
+            }
+          }
+        } catch (_) {}
+      }
+      applySavedTheme();
+
+      const btnTheme = document.getElementById("btnToggleTheme");
+      if (btnTheme) {
+        btnTheme.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          try {
+            localStorage.setItem("gp_theme", next);
+          } catch (_) {}
+        });
+      }
+
+      const search = document.getElementById("helpSearch");
+      const cards = Array.from(document.querySelectorAll(".help-card"));
+      if (search) {
+        search.addEventListener("input", () => {
+          const q = search.value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+          cards.forEach(card => {
+            if (!q) {
+              card.style.display = "";
+              return;
+            }
+            const text = (card.innerText + " " + (card.dataset.keywords || ""))
+              .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            card.style.display = text.includes(q) ? "" : "none";
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
